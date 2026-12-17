@@ -55,8 +55,8 @@ export function validateCatalog(c) {
   if (!c || typeof c !== "object") throw new Error("Catalog is not a JSON object");
   if (!Array.isArray(c.items)) throw new Error("Catalog has no items list");
   c.stats = c.stats || { byCategory: {}, byMonth: {}, attachmentBytes: 0, totalItems: c.items.length };
-  c.portfolio = c.portfolio || { properties: [], rooms: [], rentLedger: [], insights: [] };
-  for (const k of ["properties", "rooms", "rentLedger", "insights"]) c.portfolio[k] = c.portfolio[k] || [];
+  c.portfolio = c.portfolio || { properties: [], rooms: [], rentLedger: [], billsLedger: [], insights: [] };
+  for (const k of ["properties", "rooms", "rentLedger", "billsLedger", "insights"]) c.portfolio[k] = c.portfolio[k] || [];
   for (const i of c.items) {
     i.attachments = i.attachments || [];
     i.labels = i.labels || [];
@@ -70,7 +70,9 @@ export function validateCatalog(c) {
 export function kpis(c) {
   const rooms = c.portfolio.rooms;
   const weeklyRent = rooms.reduce((s, r) => s + (Number(r.weeklyRent) || 0), 0);
+  const fortnightlyRent = rooms.reduce((s, r) => s + (Number(r.fortnightlyRent) || 0), 0);
   const attachments = c.items.reduce((s, i) => s + i.attachments.length, 0);
+  const bills = c.portfolio.billsLedger || [];
   return {
     items: c.items.length,
     properties: c.portfolio.properties.length,
@@ -78,11 +80,70 @@ export function kpis(c) {
     occupied: rooms.filter((r) => r.status === "occupied").length,
     vacant: rooms.filter((r) => r.status === "vacant").length,
     weeklyRent,
+    fortnightlyRent,
     attachments,
     attachmentBytes: c.stats.attachmentBytes || 0,
     unpaid: c.portfolio.rentLedger.filter((l) => l.paid === false).length,
     maintenance: c.items.filter((i) => i.category === "maintenance").length,
+    billsOutstanding: bills.filter((b) => b.reconciled === "outstanding").length,
+    billsOutstandingTotal: bills.filter((b) => b.reconciled === "outstanding").reduce((s, b) => s + (Number(b.amount) || 0), 0),
   };
+}
+
+/** Rooms joined with their property name, numbered first (Room 1..9), for a tenant overview. */
+export function roomsOverview(c) {
+  const byId = Object.fromEntries(c.portfolio.properties.map((p) => [p.id, p]));
+  return c.portfolio.rooms.map((r) => ({ ...r, propertyName: byId[r.propertyId]?.name || "Unspecified property" }));
+}
+
+/** Rent ledger grouped per room (newest first) with a running balance of unpaid amounts. */
+export function rentLedgerByRoom(c) {
+  const byId = Object.fromEntries(c.portfolio.properties.map((p) => [p.id, p]));
+  const rooms = roomsOverview(c);
+  const byRoom = Object.fromEntries(rooms.map((r) => [r.id, r]));
+  const groups = new Map();
+  for (const l of c.portfolio.rentLedger) {
+    const key = l.roomId || `property:${l.propertyId}`;
+    if (!groups.has(key)) {
+      const r = l.roomId ? byRoom[l.roomId] : null;
+      groups.set(key, {
+        key,
+        room: r || null,
+        propertyName: r?.propertyName || byId[l.propertyId]?.name || "Unspecified property",
+        entries: [],
+        balanceDue: 0,
+      });
+    }
+    groups.get(key).entries.push(l);
+  }
+  for (const g of groups.values()) {
+    g.entries.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    g.balanceDue = g.entries.filter((l) => l.paid === false).reduce((s, l) => s + (Number(l.amount) || 0), 0);
+  }
+  return [...groups.values()].sort((a, b) => {
+    const an = a.room?.number, bn = b.room?.number;
+    if (a.propertyName !== b.propertyName) return a.propertyName.localeCompare(b.propertyName);
+    if (an != null && bn != null && an !== bn) return an - bn;
+    return String(a.room?.label || "").localeCompare(b.room?.label || "");
+  });
+}
+
+/** Bills & expenses with reconciliation status, plus running totals for a statement view. */
+export function billsSummary(c) {
+  const byId = Object.fromEntries(c.portfolio.properties.map((p) => [p.id, p]));
+  const bills = (c.portfolio.billsLedger || []).map((b) => ({ ...b, propertyName: byId[b.propertyId]?.name || "Unspecified property" }));
+  const totals = bills.reduce(
+    (s, b) => {
+      const amt = Number(b.amount) || 0;
+      s.total += amt;
+      if (b.reconciled === "reconciled") s.reconciled += amt;
+      else if (b.reconciled === "outstanding") s.outstanding += amt;
+      else s.pending += amt;
+      return s;
+    },
+    { total: 0, reconciled: 0, outstanding: 0, pending: 0 }
+  );
+  return { bills, totals };
 }
 
 /** Last `n` months ending at the newest month in the data (gaps filled with 0). */

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": "2026-12-17T03:18:03.084Z",
+  "generatedAt": "2026-12-17T04:28:23.623Z",
   "source": "property.me/gmail",
   "brand": "HiMark",
   "flexible": true,
@@ -14,12 +14,84 @@
   ],
   "items": [
     {
+      "id": "9b9e03569c4d6d0a7fec5c66",
+      "category": "tenancy",
+      "title": "Vacancy notice — Room 1, 9 Kingsway Miranda",
+      "property": "9 Kingsway, Miranda",
+      "receivedAt": "2026-12-09T02:00:00.000Z",
+      "summary": "Property: 9 Kingsway, Miranda Room 1 is vacant. Previous tenant moved out. Available for lease.",
+      "labels": [
+        "INBOX"
+      ],
+      "attachments": [],
+      "gmailId": "pm_ten_011",
+      "threadId": "th_ten_011",
+      "enrichment": {
+        "engine": "heuristic",
+        "propertyName": "9 Kingsway, Miranda",
+        "propertyKind": "residential",
+        "roomLabel": "Room 1",
+        "tenantName": null,
+        "moveInDate": null,
+        "amount": null,
+        "weeklyRent": null,
+        "fortnightlyRent": null,
+        "currency": "AUD",
+        "dueDate": null,
+        "paid": null,
+        "occupancy": "vacant",
+        "ledgerType": null,
+        "note": "Auto-structured for flexible room/rent tracking (heuristic).",
+        "tags": [
+          "tenancy",
+          "room"
+        ],
+        "confidence": 0.55
+      }
+    },
+    {
+      "id": "ee23b37fc26b16931693ac09",
+      "category": "rent",
+      "title": "Rent received — Room 3, 9 Kingsway Miranda",
+      "property": "9 Kingsway, Miranda",
+      "receivedAt": "2026-12-08T05:00:00.000Z",
+      "summary": "Property: 9 Kingsway, Miranda Room 3 rent $860 per fortnight received. Tenant: Priya Shah. Move-in date 1 Sep 2025. Status: paid.",
+      "labels": [
+        "INBOX"
+      ],
+      "attachments": [],
+      "gmailId": "pm_rent_010",
+      "threadId": "th_rent_010",
+      "enrichment": {
+        "engine": "heuristic",
+        "propertyName": "9 Kingsway, Miranda",
+        "propertyKind": "residential",
+        "roomLabel": "Room 3",
+        "tenantName": "Priya Shah",
+        "moveInDate": "2025-08-31T14:00:00.000Z",
+        "amount": 860,
+        "weeklyRent": 430,
+        "fortnightlyRent": 860,
+        "currency": "AUD",
+        "dueDate": null,
+        "paid": true,
+        "occupancy": "occupied",
+        "ledgerType": "rent",
+        "note": "Auto-structured for flexible room/rent tracking (heuristic).",
+        "tags": [
+          "rent",
+          "room"
+        ],
+        "confidence": 0.55
+      }
+    },
+    {
       "id": "36b8b364574955cad72a8d0d",
       "category": "rent",
       "title": "Rent arrears notice — Room 2, 9 Kingsway Miranda",
       "property": "9 Kingsway, Miranda",
       "receivedAt": "2026-12-04T05:00:00.000Z",
-      "summary": "Property: 9 Kingsway, Miranda Room 2 weekly rent $430 overdue / unpaid. Please follow up.",
+      "summary": "Property: 9 Kingsway, Miranda Room 2 weekly rent $430 overdue / unpaid. Tenant: Liam Carter. Move-in date 15 Jun 2024. Please follow up.",
       "labels": [
         "INBOX"
       ],
@@ -31,9 +103,11 @@
         "propertyName": "9 Kingsway, Miranda",
         "propertyKind": "residential",
         "roomLabel": "Room 2",
-        "tenantName": null,
+        "tenantName": "Liam Carter",
+        "moveInDate": "2024-06-14T14:00:00.000Z",
         "amount": 430,
         "weeklyRent": 430,
+        "fortnightlyRent": 860,
         "currency": "AUD",
         "dueDate": null,
         "paid": false,
@@ -53,7 +127,7 @@
       "title": "Rent received — Unit 3/22 Forest Rd",
       "property": "Unit 3/22 Forest Rd Property",
       "receivedAt": "2026-12-03T03:15:00.000Z",
-      "summary": "Property: Unit 3/22 Forest Rd, Hurstville Weekly rent $520 received from tenant. Status: paid.",
+      "summary": "Property: Unit 3/22 Forest Rd, Hurstville Unit 3 weekly rent $520 received from tenant. Tenant: Sarah Nguyen. Move-in date 3 Feb 2025. Status: paid.",
       "labels": [
         "INBOX"
       ],
@@ -65,9 +139,11 @@
         "propertyName": "Unit 3/22 Forest Rd Property",
         "propertyKind": "residential",
         "roomLabel": "Unit 3",
-        "tenantName": null,
+        "tenantName": "Sarah Nguyen",
+        "moveInDate": "2025-02-02T13:00:00.000Z",
         "amount": 520,
         "weeklyRent": 520,
+        "fortnightlyRent": 1040,
         "currency": "AUD",
         "dueDate": null,
         "paid": true,
@@ -100,8 +176,10 @@
         "propertyKind": "residential",
         "roomLabel": null,
         "tenantName": null,
+        "moveInDate": null,
         "amount": null,
         "weeklyRent": null,
+        "fortnightlyRent": null,
         "currency": "AUD",
         "dueDate": null,
         "paid": null,
@@ -138,15 +216,53 @@
         "propertyKind": "residential",
         "roomLabel": null,
         "tenantName": null,
+        "moveInDate": null,
         "amount": 4280,
         "weeklyRent": null,
+        "fortnightlyRent": null,
         "currency": "AUD",
         "dueDate": null,
         "paid": null,
         "occupancy": null,
-        "ledgerType": null,
+        "ledgerType": "owner_statement",
         "note": "Auto-structured for flexible room/rent tracking (heuristic).",
         "tags": [
+          "finance"
+        ],
+        "confidence": 0.55
+      }
+    },
+    {
+      "id": "c44da4ec50e646bbfab7c017",
+      "category": "finance",
+      "title": "Council rates invoice — 18 Ocean St",
+      "property": "18 Ocean St Property",
+      "receivedAt": "2026-11-30T03:00:00.000Z",
+      "summary": "Property: 18 Ocean St, Cronulla Council rates invoice for $610. Paid.",
+      "labels": [
+        "INBOX"
+      ],
+      "attachments": [],
+      "gmailId": "pm_bill_013",
+      "threadId": "th_bill_013",
+      "enrichment": {
+        "engine": "heuristic",
+        "propertyName": "18 Ocean St Property",
+        "propertyKind": "residential",
+        "roomLabel": null,
+        "tenantName": null,
+        "moveInDate": null,
+        "amount": 610,
+        "weeklyRent": null,
+        "fortnightlyRent": null,
+        "currency": "AUD",
+        "dueDate": null,
+        "paid": true,
+        "occupancy": null,
+        "ledgerType": "bill",
+        "note": "Auto-structured for flexible room/rent tracking (heuristic).",
+        "tags": [
+          "bill",
           "finance"
         ],
         "confidence": 0.55
@@ -178,8 +294,10 @@
         "propertyKind": "residential",
         "roomLabel": null,
         "tenantName": null,
+        "moveInDate": null,
         "amount": null,
         "weeklyRent": null,
+        "fortnightlyRent": null,
         "currency": "AUD",
         "dueDate": null,
         "paid": null,
@@ -187,6 +305,41 @@
         "ledgerType": null,
         "note": "Auto-structured for flexible room/rent tracking (heuristic).",
         "tags": [],
+        "confidence": 0.55
+      }
+    },
+    {
+      "id": "b29e23f089daddd33d153219",
+      "category": "maintenance",
+      "title": "Contractor invoice #44 — hot water repair",
+      "property": "7 Bridge Rd, Sylvania",
+      "receivedAt": "2026-11-27T03:00:00.000Z",
+      "summary": "Property: 7 Bridge Rd, Sylvania Contractor invoice for $350 for hot water system repair. Unpaid.",
+      "labels": [
+        "INBOX"
+      ],
+      "attachments": [],
+      "gmailId": "pm_bill_012",
+      "threadId": "th_bill_012",
+      "enrichment": {
+        "engine": "heuristic",
+        "propertyName": "7 Bridge Rd, Sylvania",
+        "propertyKind": "residential",
+        "roomLabel": null,
+        "tenantName": null,
+        "moveInDate": null,
+        "amount": 350,
+        "weeklyRent": null,
+        "fortnightlyRent": null,
+        "currency": "AUD",
+        "dueDate": null,
+        "paid": false,
+        "occupancy": null,
+        "ledgerType": "bill",
+        "note": "Auto-structured for flexible room/rent tracking (heuristic).",
+        "tags": [
+          "bill"
+        ],
         "confidence": 0.55
       }
     },
@@ -209,8 +362,10 @@
         "propertyKind": "residential",
         "roomLabel": null,
         "tenantName": null,
+        "moveInDate": null,
         "amount": null,
         "weeklyRent": null,
+        "fortnightlyRent": null,
         "currency": "AUD",
         "dueDate": null,
         "paid": null,
@@ -240,8 +395,10 @@
         "propertyKind": "residential",
         "roomLabel": "Unit 3",
         "tenantName": null,
+        "moveInDate": null,
         "amount": null,
         "weeklyRent": null,
+        "fortnightlyRent": null,
         "currency": "AUD",
         "dueDate": null,
         "paid": null,
@@ -281,8 +438,10 @@
         "propertyKind": "residential",
         "roomLabel": null,
         "tenantName": null,
+        "moveInDate": null,
         "amount": null,
         "weeklyRent": null,
+        "fortnightlyRent": null,
         "currency": "AUD",
         "dueDate": null,
         "paid": null,
@@ -325,8 +484,10 @@
         "propertyKind": "residential",
         "roomLabel": null,
         "tenantName": null,
+        "moveInDate": null,
         "amount": null,
         "weeklyRent": null,
+        "fortnightlyRent": null,
         "currency": "AUD",
         "dueDate": null,
         "paid": null,
@@ -341,6 +502,18 @@
   "portfolio": {
     "properties": [
       {
+        "id": "prop_37405535509e",
+        "name": "18 Ocean St Property",
+        "kind": "residential",
+        "roomCount": 0,
+        "openMaintenance": 0,
+        "rentStatus": "unknown",
+        "tags": [
+          "bill",
+          "finance"
+        ]
+      },
+      {
         "id": "prop_cd178e7ffa52",
         "name": "18 Ocean St, Cronulla",
         "kind": "residential",
@@ -354,20 +527,23 @@
         "name": "7 Bridge Rd, Sylvania",
         "kind": "residential",
         "roomCount": 0,
-        "openMaintenance": 1,
+        "openMaintenance": 2,
         "rentStatus": "unknown",
-        "tags": []
+        "tags": [
+          "bill"
+        ]
       },
       {
         "id": "prop_675c911ef978",
         "name": "9 Kingsway, Miranda",
         "kind": "residential",
-        "roomCount": 1,
+        "roomCount": 3,
         "openMaintenance": 0,
         "rentStatus": "overdue_or_due",
         "tags": [
           "rent",
-          "room"
+          "room",
+          "tenancy"
         ]
       },
       {
@@ -408,37 +584,86 @@
     ],
     "rooms": [
       {
+        "id": "room_2a08f1b2e90c",
+        "propertyId": "prop_675c911ef978",
+        "label": "Room 1",
+        "number": 1,
+        "tenant": null,
+        "moveInDate": null,
+        "weeklyRent": null,
+        "fortnightlyRent": null,
+        "currency": "AUD",
+        "status": "vacant",
+        "lastEventAt": "2026-12-09T02:00:00.000Z"
+      },
+      {
         "id": "room_2f2496b52f28",
         "propertyId": "prop_675c911ef978",
         "label": "Room 2",
-        "tenant": null,
+        "number": 2,
+        "tenant": "Liam Carter",
+        "moveInDate": "2024-06-14T14:00:00.000Z",
         "weeklyRent": 430,
+        "fortnightlyRent": 860,
         "currency": "AUD",
         "status": "occupied",
         "lastEventAt": "2026-12-04T05:00:00.000Z"
       },
       {
-        "id": "room_1e23e570a99f",
-        "propertyId": "prop_2febef7db809",
-        "label": "Unit 3",
-        "tenant": null,
-        "weeklyRent": null,
+        "id": "room_b319fbd296db",
+        "propertyId": "prop_675c911ef978",
+        "label": "Room 3",
+        "number": 3,
+        "tenant": "Priya Shah",
+        "moveInDate": "2025-08-31T14:00:00.000Z",
+        "weeklyRent": 430,
+        "fortnightlyRent": 860,
         "currency": "AUD",
         "status": "occupied",
-        "lastEventAt": "2026-11-20T09:12:00.000Z"
+        "lastEventAt": "2026-12-08T05:00:00.000Z"
       },
       {
         "id": "room_e749d6b1c3ee",
         "propertyId": "prop_4fd3bad55cd4",
         "label": "Unit 3",
-        "tenant": null,
+        "number": 3,
+        "tenant": "Sarah Nguyen",
+        "moveInDate": "2025-02-02T13:00:00.000Z",
         "weeklyRent": 520,
+        "fortnightlyRent": 1040,
         "currency": "AUD",
         "status": "occupied",
         "lastEventAt": "2026-12-03T03:15:00.000Z"
+      },
+      {
+        "id": "room_1e23e570a99f",
+        "propertyId": "prop_2febef7db809",
+        "label": "Unit 3",
+        "number": 3,
+        "tenant": null,
+        "moveInDate": null,
+        "weeklyRent": null,
+        "fortnightlyRent": null,
+        "currency": "AUD",
+        "status": "occupied",
+        "lastEventAt": "2026-11-20T09:12:00.000Z"
       }
     ],
     "rentLedger": [
+      {
+        "id": "led_ee23b37fc26b16931693ac09",
+        "itemId": "ee23b37fc26b16931693ac09",
+        "propertyId": "prop_675c911ef978",
+        "roomId": "room_b319fbd296db",
+        "type": "rent",
+        "amount": 860,
+        "currency": "AUD",
+        "dueDate": null,
+        "paid": true,
+        "reconciled": "reconciled",
+        "note": "Rent received — Room 3, 9 Kingsway Miranda",
+        "at": "2026-12-08T05:00:00.000Z"
+      },
       {
         "id": "led_36b8b364574955cad72a8d0d",
         "itemId": "36b8b364574955cad72a8d0d",
@@ -449,6 +674,7 @@
         "currency": "AUD",
         "dueDate": null,
         "paid": false,
+        "reconciled": "outstanding",
         "note": "Rent arrears notice — Room 2, 9 Kingsway Miranda",
         "at": "2026-12-04T05:00:00.000Z"
       },
@@ -462,9 +688,12 @@
         "currency": "AUD",
         "dueDate": null,
         "paid": true,
+        "reconciled": "reconciled",
         "note": "Rent received — Unit 3/22 Forest Rd",
         "at": "2026-12-03T03:15:00.000Z"
-      },
+      }
+    ],
+    "billsLedger": [
       {
         "id": "led_2f562bdf1cf1500c0abf582a",
         "itemId": "2f562bdf1cf1500c0abf582a",
@@ -475,8 +704,37 @@
         "currency": "AUD",
         "dueDate": null,
         "paid": null,
+        "reconciled": "pending",
         "note": "Owner disbursement statement — November",
         "at": "2026-12-01T01:05:00.000Z"
+      },
+      {
+        "id": "led_c44da4ec50e646bbfab7c017",
+        "itemId": "c44da4ec50e646bbfab7c017",
+        "propertyId": "prop_37405535509e",
+        "roomId": null,
+        "type": "bill",
+        "amount": 610,
+        "currency": "AUD",
+        "dueDate": null,
+        "paid": true,
+        "reconciled": "reconciled",
+        "note": "Council rates invoice — 18 Ocean St",
+        "at": "2026-11-30T03:00:00.000Z"
+      },
+      {
+        "id": "led_b29e23f089daddd33d153219",
+        "itemId": "b29e23f089daddd33d153219",
+        "propertyId": "prop_ffdc3f613e6c",
+        "roomId": null,
+        "type": "bill",
+        "amount": 350,
+        "currency": "AUD",
+        "dueDate": null,
+        "paid": false,
+        "reconciled": "outstanding",
+        "note": "Contractor invoice #44 — hot water repair",
+        "at": "2026-11-27T03:00:00.000Z"
       }
     ],
     "insights": [
@@ -486,13 +744,18 @@
         "detail": "AI flagged unpaid or due amounts from recent Property.me mail."
       },
       {
+        "level": "warn",
+        "title": "1 bill(s) not yet reconciled",
+        "detail": "Outstanding invoices, rates or levies detected from mail."
+      },
+      {
         "level": "info",
-        "title": "1 maintenance thread(s) in catalog",
+        "title": "2 maintenance thread(s) in catalog",
         "detail": "Track rooms and trades without leaving the portfolio view."
       },
       {
         "level": "ok",
-        "title": "3 room(s) mapped across 6 propert(y/ies)",
+        "title": "5 room(s) mapped across 7 propert(y/ies)",
         "detail": "Flexible room model — labels can be Unit 3, Bed 2, Shopfront, etc."
       }
     ]
@@ -505,19 +768,19 @@
   "stats": {
     "byCategory": {
       "inspections": 1,
-      "maintenance": 1,
-      "tenancy": 1,
-      "rent": 2,
-      "finance": 1,
+      "maintenance": 2,
+      "tenancy": 2,
+      "rent": 3,
+      "finance": 2,
       "compliance": 1,
       "media": 1,
       "correspondence": 1
     },
     "byMonth": {
-      "2026-12": 4,
-      "2026-11": 5
+      "2026-12": 6,
+      "2026-11": 7
     },
     "attachmentBytes": 425984,
-    "totalItems": 9
+    "totalItems": 13
   }
 }

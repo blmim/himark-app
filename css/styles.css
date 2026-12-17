@@ -44,6 +44,7 @@ a { color: var(--accent); }
 .kpi .l { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
 .kpi.warn .v { color: var(--danger); }
 .kpi.gold .v { color: var(--accent); }
+.kpi.ok .v { color: var(--accent2); }
 
 /* Lists */
 .list { display: flex; flex-direction: column; }
@@ -71,6 +72,9 @@ label { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 5px
 .seg { display: flex; background: var(--panel); border-radius: 12px; padding: 3px; margin-bottom: 14px; border: 1px solid var(--line); }
 .seg button { flex: 1; background: none; border: 0; color: var(--muted); padding: 9px 4px; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
 .seg button.on { background: var(--accent); color: #1a1205; }
+.seg.wrap { flex-wrap: wrap; }
+.seg.wrap button { flex: 1 1 46%; font-size: 12.5px; padding: 9px 2px; }
+.card.warn { border-color: var(--danger); }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin: 10px -16px 6px; padding-left: 16px; padding-right: 16px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
 .chips button { flex: none; background: var(--panel); border: 1px solid var(--line); color: var(--muted); padding: 7px 12px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
