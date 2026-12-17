@@ -1,0 +1,523 @@
+{
+  "version": 2,
+  "generatedAt": "2026-12-17T03:18:03.084Z",
+  "source": "property.me/gmail",
+  "brand": "HiMark",
+  "flexible": true,
+  "domains": [
+    "mail",
+    "rooms",
+    "rent",
+    "maintenance",
+    "compliance",
+    "finance"
+  ],
+  "items": [
+    {
+      "id": "36b8b364574955cad72a8d0d",
+      "category": "rent",
+      "title": "Rent arrears notice — Room 2, 9 Kingsway Miranda",
+      "property": "9 Kingsway, Miranda",
+      "receivedAt": "2026-12-04T05:00:00.000Z",
+      "summary": "Property: 9 Kingsway, Miranda Room 2 weekly rent $430 overdue / unpaid. Please follow up.",
+      "labels": [
+        "INBOX"
+      ],
+      "attachments": [],
+      "gmailId": "pm_rent_009",
+      "threadId": "th_rent_009",
+      "enrichment": {
+        "engine": "heuristic",
+        "propertyName": "9 Kingsway, Miranda",
+        "propertyKind": "residential",
+        "roomLabel": "Room 2",
+        "tenantName": null,
+        "amount": 430,
+        "weeklyRent": 430,
+        "currency": "AUD",
+        "dueDate": null,
+        "paid": false,
+        "occupancy": "occupied",
+        "ledgerType": "rent",
+        "note": "Auto-structured for flexible room/rent tracking (heuristic).",
+        "tags": [
+          "rent",
+          "room"
+        ],
+        "confidence": 0.55
+      }
+    },
+    {
+      "id": "fc4fe4b73d445111885fa0be",
+      "category": "rent",
+      "title": "Rent received — Unit 3/22 Forest Rd",
+      "property": "Unit 3/22 Forest Rd Property",
+      "receivedAt": "2026-12-03T03:15:00.000Z",
+      "summary": "Property: Unit 3/22 Forest Rd, Hurstville Weekly rent $520 received from tenant. Status: paid.",
+      "labels": [
+        "INBOX"
+      ],
+      "attachments": [],
+      "gmailId": "pm_rent_008",
+      "threadId": "th_rent_008",
+      "enrichment": {
+        "engine": "heuristic",
+        "propertyName": "Unit 3/22 Forest Rd Property",
+        "propertyKind": "residential",
+        "roomLabel": "Unit 3",
+        "tenantName": null,
+        "amount": 520,
+        "weeklyRent": 520,
+        "currency": "AUD",
+        "dueDate": null,
+        "paid": true,
+        "occupancy": "occupied",
+        "ledgerType": "rent",
+        "note": "Auto-structured for flexible room/rent tracking (heuristic).",
+        "tags": [
+          "rent",
+          "room"
+        ],
+        "confidence": 0.55
+      }
+    },
+    {
+      "id": "ead5d6cdea34e828fc03d601",
+      "category": "correspondence",
+      "title": "Property.me weekly digest",
+      "property": "Unspecified property",
+      "receivedAt": "2026-12-02T00:30:00.000Z",
+      "summary": "Your weekly Property.me activity digest for HiMark Computers managed portfolio.",
+      "labels": [
+        "INBOX"
+      ],
+      "attachments": [],
+      "gmailId": "pm_corr_007",
+      "threadId": "th_corr_007",
+      "enrichment": {
+        "engine": "heuristic",
+        "propertyName": "Unspecified property",
+        "propertyKind": "residential",
+        "roomLabel": null,
+        "tenantName": null,
+        "amount": null,
+        "weeklyRent": null,
+        "currency": "AUD",
+        "dueDate": null,
+        "paid": null,
+        "occupancy": null,
+        "ledgerType": null,
+        "note": "Auto-structured for flexible room/rent tracking (heuristic).",
+        "tags": [],
+        "confidence": 0.55
+      }
+    },
+    {
+      "id": "2f562bdf1cf1500c0abf582a",
+      "category": "finance",
+      "title": "Owner disbursement statement — November",
+      "property": "multiple HiMark managed lots",
+      "receivedAt": "2026-12-01T01:05:00.000Z",
+      "summary": "Property: multiple HiMark managed lots Owner statement ready. Net disbursement $4,280.00 GST inclusive.",
+      "labels": [
+        "INBOX"
+      ],
+      "attachments": [
+        {
+          "name": "nov-statement.pdf",
+          "path": "media/e5/c6/e5c62df5dab5c87b6a015ef3d43597074d1eec433b15f51aec63b8582d0e4ab4.pdf",
+          "mime": "application/pdf",
+          "bytes": 102400
+        }
+      ],
+      "gmailId": "pm_fin_003",
+      "threadId": "th_fin_003",
+      "enrichment": {
+        "engine": "heuristic",
+        "propertyName": "multiple HiMark managed lots",
+        "propertyKind": "residential",
+        "roomLabel": null,
+        "tenantName": null,
+        "amount": 4280,
+        "weeklyRent": null,
+        "currency": "AUD",
+        "dueDate": null,
+        "paid": null,
+        "occupancy": null,
+        "ledgerType": null,
+        "note": "Auto-structured for flexible room/rent tracking (heuristic).",
+        "tags": [
+          "finance"
+        ],
+        "confidence": 0.55
+      }
+    },
+    {
+      "id": "f4ed498b38623ab6f820400b",
+      "category": "inspections",
+      "title": "Routine inspection completed — 18 Ocean St, Cronulla",
+      "property": "18 Ocean St, Cronulla",
+      "receivedAt": "2026-11-28T02:14:00.000Z",
+      "summary": "Property: 18 Ocean St, Cronulla NSW Routine inspection completed. Condition report attached for owner review.",
+      "labels": [
+        "INBOX"
+      ],
+      "attachments": [
+        {
+          "name": "condition-report.pdf",
+          "path": "media/e5/c6/e5c62df5dab5c87b6a015ef3d43597074d1eec433b15f51aec63b8582d0e4ab4.pdf",
+          "mime": "application/pdf",
+          "bytes": 245760
+        }
+      ],
+      "gmailId": "fix_insp_001",
+      "threadId": "th_insp_001",
+      "enrichment": {
+        "engine": "heuristic",
+        "propertyName": "18 Ocean St, Cronulla",
+        "propertyKind": "residential",
+        "roomLabel": null,
+        "tenantName": null,
+        "amount": null,
+        "weeklyRent": null,
+        "currency": "AUD",
+        "dueDate": null,
+        "paid": null,
+        "occupancy": null,
+        "ledgerType": null,
+        "note": "Auto-structured for flexible room/rent tracking (heuristic).",
+        "tags": [],
+        "confidence": 0.55
+      }
+    },
+    {
+      "id": "2704a8a76dd9c52d7bf293e6",
+      "category": "maintenance",
+      "title": "Work order #8821 — Hot water system",
+      "property": "7 Bridge Rd, Sylvania",
+      "receivedAt": "2026-11-26T06:40:00.000Z",
+      "summary": "Maintenance update for 7 Bridge Rd, Sylvania. Contractor booked Thursday 9am. Work order #8821.",
+      "labels": [
+        "INBOX"
+      ],
+      "attachments": [],
+      "gmailId": "pm_maint_002",
+      "threadId": "th_maint_002",
+      "enrichment": {
+        "engine": "heuristic",
+        "propertyName": "7 Bridge Rd, Sylvania",
+        "propertyKind": "residential",
+        "roomLabel": null,
+        "tenantName": null,
+        "amount": null,
+        "weeklyRent": null,
+        "currency": "AUD",
+        "dueDate": null,
+        "paid": null,
+        "occupancy": null,
+        "ledgerType": null,
+        "note": "Auto-structured for flexible room/rent tracking (heuristic).",
+        "tags": [],
+        "confidence": 0.55
+      }
+    },
+    {
+      "id": "db2578d4d2502bd626cb8e8b",
+      "category": "tenancy",
+      "title": "Lease renewal notice — Unit 3/22 Forest Rd",
+      "property": "Unit 3/22 Forest Rd Tenancy",
+      "receivedAt": "2026-11-20T09:12:00.000Z",
+      "summary": "Tenancy: Unit 3/22 Forest Rd, Hurstville Lease renewal offered. Bond remains held.",
+      "labels": [
+        "INBOX"
+      ],
+      "attachments": [],
+      "gmailId": "pm_ten_004",
+      "threadId": "th_ten_004",
+      "enrichment": {
+        "engine": "heuristic",
+        "propertyName": "Unit 3/22 Forest Rd Tenancy",
+        "propertyKind": "residential",
+        "roomLabel": "Unit 3",
+        "tenantName": null,
+        "amount": null,
+        "weeklyRent": null,
+        "currency": "AUD",
+        "dueDate": null,
+        "paid": null,
+        "occupancy": "occupied",
+        "ledgerType": null,
+        "note": "Auto-structured for flexible room/rent tracking (heuristic).",
+        "tags": [
+          "tenancy",
+          "room"
+        ],
+        "confidence": 0.55
+      }
+    },
+    {
+      "id": "67c0c63ad9b1356b81b8c299",
+      "category": "compliance",
+      "title": "Smoke alarm compliance certificate uploaded",
+      "property": "Unspecified property",
+      "receivedAt": "2026-11-18T04:22:00.000Z",
+      "summary": "Compliance certificate for 9 Kingsway, Miranda attached.",
+      "labels": [
+        "INBOX"
+      ],
+      "attachments": [
+        {
+          "name": "smoke-alarm-cert.pdf",
+          "path": "media/e5/c6/e5c62df5dab5c87b6a015ef3d43597074d1eec433b15f51aec63b8582d0e4ab4.pdf",
+          "mime": "application/pdf",
+          "bytes": 65536
+        }
+      ],
+      "gmailId": "pm_comp_005",
+      "threadId": "th_comp_005",
+      "enrichment": {
+        "engine": "heuristic",
+        "propertyName": "Unspecified property",
+        "propertyKind": "residential",
+        "roomLabel": null,
+        "tenantName": null,
+        "amount": null,
+        "weeklyRent": null,
+        "currency": "AUD",
+        "dueDate": null,
+        "paid": null,
+        "occupancy": null,
+        "ledgerType": null,
+        "note": "Auto-structured for flexible room/rent tracking (heuristic).",
+        "tags": [],
+        "confidence": 0.55
+      }
+    },
+    {
+      "id": "64fdb2afbeb3ea5acff60c6c",
+      "category": "media",
+      "title": "Photo set from site visit",
+      "property": "Unspecified property",
+      "receivedAt": "2026-11-15T08:00:00.000Z",
+      "summary": "Images from today's attendance.",
+      "labels": [
+        "INBOX"
+      ],
+      "attachments": [
+        {
+          "name": "front.jpg",
+          "path": "media/fc/16/fc16d7dcee9cae83ef3923222a81ccd8fe96c9d25fdb7f504d66f1011e0cd870.jpg",
+          "mime": "image/jpeg",
+          "bytes": 4096
+        },
+        {
+          "name": "kitchen.png",
+          "path": "media/4c/4b/4c4b6a3be1314ab86138bef4314dde022e600960d8689a2c8f8631802d20dab6.png",
+          "mime": "image/png",
+          "bytes": 8192
+        }
+      ],
+      "gmailId": "pm_media_006",
+      "threadId": "th_media_006",
+      "enrichment": {
+        "engine": "heuristic",
+        "propertyName": "Unspecified property",
+        "propertyKind": "residential",
+        "roomLabel": null,
+        "tenantName": null,
+        "amount": null,
+        "weeklyRent": null,
+        "currency": "AUD",
+        "dueDate": null,
+        "paid": null,
+        "occupancy": null,
+        "ledgerType": null,
+        "note": "Auto-structured for flexible room/rent tracking (heuristic).",
+        "tags": [],
+        "confidence": 0.55
+      }
+    }
+  ],
+  "portfolio": {
+    "properties": [
+      {
+        "id": "prop_cd178e7ffa52",
+        "name": "18 Ocean St, Cronulla",
+        "kind": "residential",
+        "roomCount": 0,
+        "openMaintenance": 0,
+        "rentStatus": "unknown",
+        "tags": []
+      },
+      {
+        "id": "prop_ffdc3f613e6c",
+        "name": "7 Bridge Rd, Sylvania",
+        "kind": "residential",
+        "roomCount": 0,
+        "openMaintenance": 1,
+        "rentStatus": "unknown",
+        "tags": []
+      },
+      {
+        "id": "prop_675c911ef978",
+        "name": "9 Kingsway, Miranda",
+        "kind": "residential",
+        "roomCount": 1,
+        "openMaintenance": 0,
+        "rentStatus": "overdue_or_due",
+        "tags": [
+          "rent",
+          "room"
+        ]
+      },
+      {
+        "id": "prop_8ab6085185ad",
+        "name": "multiple HiMark managed lots",
+        "kind": "residential",
+        "roomCount": 0,
+        "openMaintenance": 0,
+        "rentStatus": "unknown",
+        "tags": [
+          "finance"
+        ]
+      },
+      {
+        "id": "prop_4fd3bad55cd4",
+        "name": "Unit 3/22 Forest Rd Property",
+        "kind": "residential",
+        "roomCount": 1,
+        "openMaintenance": 0,
+        "rentStatus": "current",
+        "tags": [
+          "rent",
+          "room"
+        ]
+      },
+      {
+        "id": "prop_2febef7db809",
+        "name": "Unit 3/22 Forest Rd Tenancy",
+        "kind": "residential",
+        "roomCount": 1,
+        "openMaintenance": 0,
+        "rentStatus": "unknown",
+        "tags": [
+          "tenancy",
+          "room"
+        ]
+      }
+    ],
+    "rooms": [
+      {
+        "id": "room_2f2496b52f28",
+        "propertyId": "prop_675c911ef978",
+        "label": "Room 2",
+        "tenant": null,
+        "weeklyRent": 430,
+        "currency": "AUD",
+        "status": "occupied",
+        "lastEventAt": "2026-12-04T05:00:00.000Z"
+      },
+      {
+        "id": "room_1e23e570a99f",
+        "propertyId": "prop_2febef7db809",
+        "label": "Unit 3",
+        "tenant": null,
+        "weeklyRent": null,
+        "currency": "AUD",
+        "status": "occupied",
+        "lastEventAt": "2026-11-20T09:12:00.000Z"
+      },
+      {
+        "id": "room_e749d6b1c3ee",
+        "propertyId": "prop_4fd3bad55cd4",
+        "label": "Unit 3",
+        "tenant": null,
+        "weeklyRent": 520,
+        "currency": "AUD",
+        "status": "occupied",
+        "lastEventAt": "2026-12-03T03:15:00.000Z"
+      }
+    ],
+    "rentLedger": [
+      {
+        "id": "led_36b8b364574955cad72a8d0d",
+        "itemId": "36b8b364574955cad72a8d0d",
+        "propertyId": "prop_675c911ef978",
+        "roomId": "room_2f2496b52f28",
+        "type": "rent",
+        "amount": 430,
+        "currency": "AUD",
+        "dueDate": null,
+        "paid": false,
+        "note": "Rent arrears notice — Room 2, 9 Kingsway Miranda",
+        "at": "2026-12-04T05:00:00.000Z"
+      },
+      {
+        "id": "led_fc4fe4b73d445111885fa0be",
+        "itemId": "fc4fe4b73d445111885fa0be",
+        "propertyId": "prop_4fd3bad55cd4",
+        "roomId": "room_e749d6b1c3ee",
+        "type": "rent",
+        "amount": 520,
+        "currency": "AUD",
+        "dueDate": null,
+        "paid": true,
+        "note": "Rent received — Unit 3/22 Forest Rd",
+        "at": "2026-12-03T03:15:00.000Z"
+      },
+      {
+        "id": "led_2f562bdf1cf1500c0abf582a",
+        "itemId": "2f562bdf1cf1500c0abf582a",
+        "propertyId": "prop_8ab6085185ad",
+        "roomId": null,
+        "type": "owner_statement",
+        "amount": 4280,
+        "currency": "AUD",
+        "dueDate": null,
+        "paid": null,
+        "note": "Owner disbursement statement — November",
+        "at": "2026-12-01T01:05:00.000Z"
+      }
+    ],
+    "insights": [
+      {
+        "level": "warn",
+        "title": "1 rent / payment item(s) need attention",
+        "detail": "AI flagged unpaid or due amounts from recent Property.me mail."
+      },
+      {
+        "level": "info",
+        "title": "1 maintenance thread(s) in catalog",
+        "detail": "Track rooms and trades without leaving the portfolio view."
+      },
+      {
+        "level": "ok",
+        "title": "3 room(s) mapped across 6 propert(y/ies)",
+        "detail": "Flexible room model — labels can be Unit 3, Bed 2, Shopfront, etc."
+      }
+    ]
+  },
+  "ai": {
+    "enabled": true,
+    "liveModel": false,
+    "engine": "heuristic"
+  },
+  "stats": {
+    "byCategory": {
+      "inspections": 1,
+      "maintenance": 1,
+      "tenancy": 1,
+      "rent": 2,
+      "finance": 1,
+      "compliance": 1,
+      "media": 1,
+      "correspondence": 1
+    },
+    "byMonth": {
+      "2026-12": 4,
+      "2026-11": 5
+    },
+    "attachmentBytes": 425984,
+    "totalItems": 9
+  }
+}
