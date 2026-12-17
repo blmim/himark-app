@@ -1,7 +1,7 @@
 // Offline shell. Never caches GitHub/AI traffic or any private data.
-const CACHE = "hm-shell-v1.0.0";
+const CACHE = "hm-shell-v1.1.0";
 const SHELL = [
-  "./", "index.html", "css/styles.css", "js/app.js", "js/logic.js", "js/github.js",
+  "./", "index.html", "css/styles.css", "js/app.js", "js/logic.js", "js/github.js", "js/vault.js",
   "manifest.webmanifest", "demo.json", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
 ];
 

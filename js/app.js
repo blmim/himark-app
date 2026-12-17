@@ -3,9 +3,12 @@ import {
   itemsForProperty, kpis, monthSeries, money, timeAgo, validateCatalog,
 } from "./logic.js";
 import { DEFAULTS, askLiveAI, fetchCatalogText, fetchFileBlob, testConnection } from "./github.js";
+import { deriveKey, newSalt, open, seal, verifyLogin } from "./vault.js";
 
-const VERSION = "1.0.0";
-const LS = { settings: "hm.settings", catalog: "hm.catalog", meta: "hm.meta" };
+const VERSION = "1.1.0";
+const LS = { settings: "hm.settings", catalog: "hm.catalog", meta: "hm.meta", salt: "hm.salt" };
+const AUTO_LOCK_MS = 5 * 60 * 1000;
+const PUBLIC_SETTINGS = ["owner", "repo", "branch", "path", "apiBase", "aiBase", "aiModel"];
 const $ = (s) => document.querySelector(s);
 
 /* ---------- state ---------- */
@@ -17,9 +20,9 @@ const write = (k, v) => {
 };
 
 const state = {
-  settings: { ...DEFAULTS, ...read(LS.settings, {}) },
+  settings: { ...DEFAULTS },
   catalog: null,
-  meta: read(LS.meta, {}),
+  meta: {},
   loading: false,
   error: "",
   route: "command",
@@ -28,12 +31,77 @@ const state = {
   chat: [],
   asking: false,
 };
-const cached = read(LS.catalog, null);
-if (cached) { try { state.catalog = validateCatalog(cached); } catch { state.catalog = null; } }
 
-// Optional ?api= override (used for testing against a mock server).
+/* ---------- vault: login + encrypted storage ---------- */
+let vaultKey = null; // lives in memory only; dropped on lock
+let hiddenAt = 0;
+let loginFails = 0;
+let loginBusy = false;
+let loginMsg = "";
+// Optional ?api= override (used for testing against a mock server); applied after unlock.
 const apiParam = new URLSearchParams(location.search).get("api");
-if (apiParam) { state.settings.apiBase = apiParam; write(LS.settings, state.settings); }
+
+async function persistSettings() {
+  if (!vaultKey) return;
+  const s = state.settings;
+  const pub = {};
+  PUBLIC_SETTINGS.forEach((k) => { pub[k] = s[k]; });
+  write(LS.settings, { ...pub, enc: await seal(vaultKey, { token: s.token || "", aiKey: s.aiKey || "" }) });
+}
+async function persistCatalog() {
+  if (!vaultKey) return;
+  const ok = state.catalog ? write(LS.catalog, { enc: await seal(vaultKey, state.catalog) }) : (localStorage.removeItem(LS.catalog), true);
+  write(LS.meta, state.meta);
+  if (!ok) toast("Storage is full — the catalog won't be available offline.");
+}
+
+async function loadVault() {
+  const s = read(LS.settings, {});
+  let secrets = {};
+  if (s.enc) { try { secrets = await open(vaultKey, s.enc); } catch { secrets = {}; } }
+  else if (s.token || s.aiKey) secrets = { token: s.token || "", aiKey: s.aiKey || "" }; // migrate older plaintext
+  state.settings = { ...DEFAULTS, ...Object.fromEntries(PUBLIC_SETTINGS.filter((k) => s[k]).map((k) => [k, s[k]])), ...secrets };
+  state.meta = read(LS.meta, {});
+  const c = read(LS.catalog, null);
+  let cat = null;
+  if (c?.enc) { try { cat = await open(vaultKey, c.enc); } catch { cat = null; } }
+  else if (c?.items) cat = c; // migrate older plaintext
+  try { state.catalog = cat ? validateCatalog(cat) : null; } catch { state.catalog = null; }
+  if (apiParam) state.settings.apiBase = apiParam;
+  await persistSettings(); await persistCatalog(); // re-saves everything encrypted
+}
+
+function lock(reason = "") {
+  vaultKey = null; loginMsg = reason;
+  state.catalog = null; state.settings = { ...DEFAULTS }; state.meta = {}; state.chat = []; state.error = "";
+  closeSheet(); render();
+}
+
+async function tryLogin(user, pass) {
+  if (loginBusy) return;
+  loginBusy = true; loginMsg = ""; render();
+  try {
+    if (await verifyLogin(user, pass)) {
+      let salt = localStorage.getItem(LS.salt);
+      if (!salt) { salt = newSalt(); localStorage.setItem(LS.salt, salt); }
+      vaultKey = await deriveKey(pass, salt);
+      loginFails = 0;
+      await loadVault();
+      loginBusy = false; render();
+      if (state.settings.token && !state.meta.demo) pull();
+      return;
+    }
+    loginFails += 1;
+    const wait = Math.min(2 ** loginFails, 30);
+    loginMsg = `Wrong username or password. Try again in ${wait}s.`;
+    render();
+    await new Promise((r) => setTimeout(r, wait * 1000));
+    loginMsg = "Wrong username or password.";
+  } catch {
+    loginMsg = "This browser can't run the secure login (it needs HTTPS and a recent iOS/Safari).";
+  }
+  loginBusy = false; render();
+}
 
 /* ---------- helpers ---------- */
 function toast(msg, ms = 3800) {
@@ -52,7 +120,7 @@ const icon = {
 const header = (sub) => `
   <div class="top">
     <div class="brand"><div class="logo">H</div><div><h1>HiMark</h1><div class="sub">${esc(sub)}</div></div></div>
-    <button class="iconbtn ${state.loading ? "spin" : ""}" data-act="refresh" aria-label="Refresh">${icon.refresh}</button>
+    <div style="display:flex;gap:8px"><button class="iconbtn" data-act="lock" aria-label="Lock">🔒</button><button class="iconbtn ${state.loading ? "spin" : ""}" data-act="refresh" aria-label="Refresh">${icon.refresh}</button></div>
   </div>${state.error ? `<div class="banner">${esc(state.error)}</div>` : ""}`;
 
 function syncLine() {
@@ -63,10 +131,7 @@ function syncLine() {
 }
 
 /* ---------- data loading ---------- */
-function saveCatalog() {
-  if (!write(LS.catalog, state.catalog)) toast("Storage is full — the catalog won't be available offline.");
-  write(LS.meta, state.meta);
-}
+const saveCatalog = persistCatalog;
 
 async function pull({ manual = false } = {}) {
   if (state.loading) return;
@@ -82,7 +147,7 @@ async function pull({ manual = false } = {}) {
       state.meta = { ...state.meta, etag: r.etag, demo: false, fetchedAt: state.meta.checkedAt };
       if (manual) toast(`Loaded ${state.catalog.items.length} items.`);
     } else if (manual) toast("Already up to date.");
-    saveCatalog();
+    await saveCatalog();
   } catch (e) {
     state.error = e instanceof SyntaxError ? "The catalog file is not valid JSON." : e.message;
   } finally {
@@ -95,7 +160,7 @@ async function loadDemo() {
     const res = await fetch("demo.json", { cache: "no-store" });
     state.catalog = validateCatalog(await res.json());
     state.meta = { demo: true, checkedAt: new Date().toISOString() };
-    state.error = ""; saveCatalog(); location.hash = "#/"; render();
+    state.error = ""; await saveCatalog(); location.hash = "#/"; render();
     toast("Demo data loaded. This is sample data, not your real portfolio.");
   } catch { toast("Could not load demo data."); }
 }
@@ -254,7 +319,30 @@ function viewSettings() {
 
 const VIEWS = { command: viewCommand, portfolio: viewPortfolio, inbox: viewInbox, ask: viewAsk, settings: viewSettings };
 
+function viewLogin() {
+  return `<div class="login"><div class="card">
+    <div class="logo">H</div><h1>HiMark</h1><p class="muted">Property Logs · sign in</p>
+    <form id="loginform" autocomplete="on">
+      <label for="l-user">Username</label>
+      <input id="l-user" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required />
+      <label for="l-pass">Password</label>
+      <input id="l-pass" name="password" type="password" autocomplete="current-password" required />
+      ${loginMsg ? `<div class="banner" style="margin:14px 0 0">${esc(loginMsg)}</div>` : ""}
+      <div class="btns"><button class="btn" style="width:100%" ${loginBusy ? "disabled" : ""}>${loginBusy ? "Checking…" : "Unlock"}</button></div>
+    </form>
+    <p class="muted small" style="margin-top:14px">Your data is encrypted on this device and locks after 5 minutes away.</p>
+  </div></div>`;
+}
+
 function render() {
+  document.getElementById("app").classList.toggle("locked", !vaultKey);
+  if (!vaultKey) {
+    const u = $("#l-user")?.value ?? "";
+    $("#view").innerHTML = viewLogin();
+    if (u) $("#l-user").value = u;
+    if (!loginBusy) ($("#l-user").value ? $("#l-pass") : $("#l-user")).focus();
+    return;
+  }
   const route = (location.hash.replace(/^#\/?/, "") || "command").split("?")[0];
   state.route = VIEWS[route] ? route : "command";
   const keep = document.activeElement?.id;
@@ -355,13 +443,13 @@ document.addEventListener("click", async (ev) => {
   else if (act === "suggest") ask(el.dataset.q);
   else if (act === "open-file") openFile(el);
   else if (act === "save-pull") {
-    state.settings = readSettings(); write(LS.settings, state.settings);
+    state.settings = readSettings(); await persistSettings();
     state.meta.etag = null; state.meta.demo = false; await pull({ manual: true });
     if (!state.error && state.catalog) location.hash = "#/";
   } else if (act === "save-ai") {
     const v = (id) => ($(id)?.value ?? "").trim();
     state.settings = { ...state.settings, aiKey: v("#s-aikey"), aiBase: v("#s-aibase") || DEFAULTS.aiBase, aiModel: v("#s-aimodel") || DEFAULTS.aiModel };
-    write(LS.settings, state.settings); toast(state.settings.aiKey ? "Live AI enabled." : "Using offline assistant.");
+    await persistSettings(); toast(state.settings.aiKey ? "Live AI enabled." : "Using offline assistant.");
   } else if (act === "test") {
     const out = $("#test-result"); out.textContent = "Testing…";
     try {
@@ -373,24 +461,31 @@ document.addEventListener("click", async (ev) => {
   } else if (act === "clear") {
     if (!confirm("Remove the catalog, token and AI key from this device?")) return;
     Object.values(LS).forEach((k) => localStorage.removeItem(k));
-    state.settings = { ...DEFAULTS }; state.catalog = null; state.meta = {}; state.chat = []; state.error = "";
-    toast("Removed from this device."); render();
-  }
+    lock("Everything was removed from this device. Sign in to start fresh.");
+  } else if (act === "lock") lock();
 });
 document.addEventListener("input", (ev) => {
   if (ev.target.id === "q") { state.inbox.q = ev.target.value; $("#inbox-list").innerHTML = inboxList(); }
 });
 document.addEventListener("submit", (ev) => {
+  if (ev.target.id === "loginform") {
+    ev.preventDefault();
+    tryLogin($("#l-user").value, $("#l-pass").value);
+    return;
+  }
   if (ev.target.id === "askform") { ev.preventDefault(); const i = $("#askq"); const q = i.value; i.value = ""; ask(q); }
 });
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeSheet(); });
 window.addEventListener("hashchange", () => { closeSheet(); render(); window.scrollTo(0, 0); });
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState !== "visible" || !state.settings.token || state.meta.demo) return;
+  if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
+  if (!vaultKey) return;
+  if (hiddenAt && Date.now() - hiddenAt > AUTO_LOCK_MS) { hiddenAt = 0; lock("Locked after 5 minutes away."); return; }
+  hiddenAt = 0;
+  if (!state.settings.token || state.meta.demo) return;
   if (Date.now() - new Date(state.meta.checkedAt || 0).getTime() > 10 * 60 * 1000) pull();
 });
 
 /* ---------- boot ---------- */
-render();
-if (state.settings.token && !state.meta.demo) pull();
+render(); // shows the login screen until unlocked
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
