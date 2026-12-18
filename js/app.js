@@ -6,7 +6,7 @@ import {
 import { DEFAULTS, askLiveAI, fetchCatalogText, fetchFileBlob, testConnection } from "./github.js";
 import { deriveKey, newSalt, open, seal, verifyLogin } from "./vault.js";
 
-const VERSION = "1.5.1";
+const VERSION = "1.6.0";
 const LS = { settings: "hm.settings", catalog: "hm.catalog", meta: "hm.meta", salt: "hm.salt" };
 const AUTO_LOCK_MS = 5 * 60 * 1000;
 const PUBLIC_SETTINGS = ["owner", "repo", "branch", "path", "apiBase", "aiBase", "aiModel"];
@@ -119,9 +119,12 @@ const icon = {
   close: '<svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg>',
   clip: "📎",
 };
-const header = (sub) => `
+// The big H1 is the section you're actually looking at (Command, Portfolio, Inbox, ...);
+// the badge/logo stays for brand recognition on mobile where there's no sidebar, and is
+// hidden on desktop since the sidebar already carries the HiMark wordmark there.
+const header = (title, sub = "") => `
   <div class="top">
-    <div class="brand"><div class="logo">H</div><div><h1>HiMark</h1><div class="sub">${esc(sub)}</div></div></div>
+    <div class="brand"><div class="logo">H</div><div><h1>${esc(title)}</h1>${sub ? `<div class="sub">${esc(sub)}</div>` : ""}</div></div>
     <div style="display:flex;gap:8px"><button class="iconbtn" data-act="lock" aria-label="Lock">🔒</button><button class="iconbtn ${state.loading ? "spin" : ""}" data-act="refresh" aria-label="Refresh">${icon.refresh}</button></div>
   </div>${state.error ? `<div class="banner">${esc(state.error)}</div>` : ""}`;
 
@@ -245,8 +248,9 @@ function itemRow(i) {
     <span class="end muted">${esc(fmtDate(i.receivedAt))}</span></button>`;
 }
 
+const ROUTE_TITLES = { command: "Command", portfolio: "Portfolio", inbox: "Inbox", ask: "Ask", settings: "Settings" };
 function emptyState() {
-  return `${header(syncLine())}<div class="card empty"><div class="logo">H</div>
+  return `${header(ROUTE_TITLES[state.route] || "HiMark", syncLine())}<div class="card empty"><div class="logo">H</div>
     <h1 style="font-size:22px">Connect your logs</h1>
     <p class="muted">Paste the read-only GitHub token in Settings to load your Property.me catalog, or look around with sample data first.</p>
     <div class="btns" style="justify-content:center"><a class="btn" href="#/settings" style="text-decoration:none">Open Settings</a><button class="btn ghost" data-act="demo">Try demo data</button></div></div>`;
@@ -259,7 +263,7 @@ function viewCommand() {
   const cats = categoryCounts(c);
   const recent = [...c.items].sort((a, b) => String(b.receivedAt).localeCompare(String(a.receivedAt))).slice(0, 6);
   const insights = c.portfolio.insights.map((n) => `<div class="kv"><span>${n.level === "warn" ? "⚠️" : n.level === "ok" ? "✅" : "ℹ️"} ${esc(n.title)}</span></div>`).join("");
-  return `${header(syncLine())}
+  return `${header("Command", syncLine())}
     ${state.meta.demo ? '<div class="banner info">Showing demo data.</div>' : ""}
     <div class="grid">
       <button class="kpi" data-act="goto" data-href="#/inbox"><div class="v">${k.items}</div><div class="l">Emails</div></button>
@@ -296,7 +300,7 @@ function viewPortfolio() {
   const t = state.portfolioTab;
   const seg = `<div class="seg wrap">${PORTFOLIO_TABS.map(([x, label]) => `<button class="${t === x ? "on" : ""}" data-act="ptab" data-tab="${x}">${esc(label)}</button>`).join("")}</div>`;
   const PH = { properties: "Search properties…", rooms: "Search rooms, tenants…", ledger: "Search by room, tenant, property…", bills: "Search bills & expenses…" };
-  return `${header("Portfolio")}${seg}
+  return `${header("Portfolio", PORTFOLIO_TABS.find(([x]) => x === t)?.[1])}${seg}
     <input id="ptab-q" type="search" placeholder="${esc(PH[t] || "Search…")}" value="${esc(state.portfolioQuery)}" autocomplete="off" />
     <div id="ptab-body">${portfolioBody()}</div>`;
 }
@@ -407,7 +411,7 @@ function viewInbox() {
   const cats = categoryCounts(c).filter((x) => x.count);
   const chips = [`<button class="${state.inbox.cat === "all" ? "on" : ""}" data-act="cat" data-cat="all">All ${c.items.length}</button>`]
     .concat(cats.map((x) => `<button class="${state.inbox.cat === x.id ? "on" : ""}" data-act="cat" data-cat="${esc(x.id)}">${esc(x.title)} ${x.count}</button>`)).join("");
-  return `${header("Inbox")}<input id="q" type="search" placeholder="Search subject, property, file name…" value="${esc(state.inbox.q)}" autocomplete="off" />
+  return `${header("Inbox", `${c.items.length} email${c.items.length === 1 ? "" : "s"} synced`)}<input id="q" type="search" placeholder="Search subject, property, file name…" value="${esc(state.inbox.q)}" autocomplete="off" />
     <div class="chips">${chips}</div><div id="inbox-list">${inboxList()}</div>`;
 }
 
@@ -419,7 +423,7 @@ function viewAsk() {
   const msgs = state.chat.map((m) => m.me
     ? `<div class="bubble me">${esc(m.text)}</div>`
     : `<div class="bubble ai">${esc(m.text)}${m.items?.length ? `<div class="list" style="margin-top:8px">${m.items.map(itemRow).join("")}</div>` : ""}${m.actions?.length ? `<div class="muted small" style="margin-top:6px">${m.actions.map(esc).join(" · ")}</div>` : ""}<div class="muted small" style="margin-top:6px">${esc(m.engine)}</div></div>`).join("");
-  return `${header(live)}
+  return `${header("Ask", live)}
     <div class="chat">${msgs || `<div class="bubble ai">Ask about rent, rooms, maintenance or any property. ${state.settings.aiKey ? "Answers use your AI model." : "Answers come from your synced mail on this device; add an AI key in Settings for deeper answers."}</div>`}
       ${state.asking ? '<div class="bubble ai muted">Thinking…</div>' : ""}</div>
     <div class="chips" style="margin-top:0">${SUGGEST.map((s) => `<button data-act="suggest" data-q="${esc(s)}">${esc(s)}</button>`).join("")}</div>
