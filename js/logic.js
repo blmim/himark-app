@@ -87,6 +87,7 @@ export function kpis(c) {
     maintenance: c.items.filter((i) => i.category === "maintenance").length,
     billsOutstanding: bills.filter((b) => b.reconciled === "outstanding").length,
     billsOutstandingTotal: bills.filter((b) => b.reconciled === "outstanding").reduce((s, b) => s + (Number(b.amount) || 0), 0),
+    agencyFeesTotal: bills.filter((b) => b.type === "fee").reduce((s, b) => s + (Number(b.amount) || 0), 0),
   };
 }
 
@@ -127,6 +128,7 @@ export function propertiesOverview(c) {
     const rs = rooms.filter((r) => r.propertyId === p.id);
     const pb = bills.filter((b) => b.propertyId === p.id);
     const outstanding = pb.filter((b) => b.reconciled === "outstanding");
+    const fees = pb.filter((b) => b.type === "fee");
     return {
       ...p,
       rooms: rs,
@@ -135,6 +137,8 @@ export function propertiesOverview(c) {
       fortnightlyRent: rs.reduce((s, r) => s + (Number(r.fortnightlyRent) || 0), 0),
       billsOutstanding: outstanding.length,
       billsOutstandingTotal: outstanding.reduce((s, b) => s + (Number(b.amount) || 0), 0),
+      agencyFeesTotal: fees.reduce((s, b) => s + (Number(b.amount) || 0), 0),
+      agencyFeesCount: fees.length,
     };
   });
 }
@@ -198,11 +202,22 @@ export function billsSummary(c) {
       if (b.reconciled === "reconciled") s.reconciled += amt;
       else if (b.reconciled === "outstanding") s.outstanding += amt;
       else s.pending += amt;
+      if (b.type === "fee") s.fees += amt;
+      else if (b.type === "owner_statement") s.ownerPayouts += amt;
+      else s.otherBills += amt;
       return s;
     },
-    { total: 0, reconciled: 0, outstanding: 0, pending: 0 }
+    { total: 0, reconciled: 0, outstanding: 0, pending: 0, fees: 0, ownerPayouts: 0, otherBills: 0 }
   );
   return { bills, totals };
+}
+
+/** Agency/management fee line items tied to one room (from statement PDFs), newest first. */
+export function feesForRoom(c, room) {
+  return (c.portfolio.billsLedger || [])
+    .filter((b) => b.type === "fee" && b.roomId === room.id)
+    .map((b) => ({ ...b }))
+    .sort((a, b) => String(b.at).localeCompare(String(a.at)));
 }
 
 /** Last `n` months ending at the newest month in the data (gaps filled with 0). */
