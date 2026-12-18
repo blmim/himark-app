@@ -73,9 +73,12 @@ export function kpis(c) {
   const fortnightlyRent = rooms.reduce((s, r) => s + (Number(r.fortnightlyRent) || 0), 0);
   const attachments = c.items.reduce((s, i) => s + i.attachments.length, 0);
   const bills = c.portfolio.billsLedger || [];
+  // Only count properties that actually have room data — a stray mention of an address in one
+  // old email (no statement, no room breakdown) shouldn't be counted as a managed property.
+  const activePropertyIds = new Set(rooms.map((r) => r.propertyId));
   return {
     items: c.items.length,
-    properties: c.portfolio.properties.length,
+    properties: activePropertyIds.size,
     rooms: rooms.length,
     occupied: rooms.filter((r) => r.status === "occupied").length,
     vacant: rooms.filter((r) => r.status === "vacant").length,
@@ -120,11 +123,15 @@ export function roomsOverview(c) {
   return c.portfolio.rooms.map((r) => ({ ...r, propertyName: byId[r.propertyId]?.name || "Unspecified property" }));
 }
 
-/** Properties with rolled-up occupancy, rent and bills stats for a landlord-facing overview. */
+/** Properties with rolled-up occupancy, rent and bills stats for a landlord-facing overview.
+ *  Only includes properties that have at least one room on file — a bare address mentioned in a
+ *  single old email (no statement, no room breakdown) isn't an actively managed property. */
 export function propertiesOverview(c) {
   const rooms = roomsOverview(c);
   const { bills } = billsSummary(c);
-  return c.portfolio.properties.map((p) => {
+  return c.portfolio.properties
+    .filter((p) => rooms.some((r) => r.propertyId === p.id))
+    .map((p) => {
     const rs = rooms.filter((r) => r.propertyId === p.id);
     const pb = bills.filter((b) => b.propertyId === p.id);
     const outstanding = pb.filter((b) => b.reconciled === "outstanding");

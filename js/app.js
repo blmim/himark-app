@@ -6,7 +6,7 @@ import {
 import { DEFAULTS, askLiveAI, fetchCatalogText, fetchFileBlob, testConnection } from "./github.js";
 import { deriveKey, newSalt, open, seal, verifyLogin } from "./vault.js";
 
-const VERSION = "1.5.0";
+const VERSION = "1.5.1";
 const LS = { settings: "hm.settings", catalog: "hm.catalog", meta: "hm.meta", salt: "hm.salt" };
 const AUTO_LOCK_MS = 5 * 60 * 1000;
 const PUBLIC_SETTINGS = ["owner", "repo", "branch", "path", "apiBase", "aiBase", "aiModel"];
