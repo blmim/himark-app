@@ -6,7 +6,7 @@ import {
 import { DEFAULTS, askLiveAI, fetchCatalogText, fetchFileBlob, testConnection } from "./github.js";
 import { deriveKey, newSalt, open, seal, verifyLogin } from "./vault.js";
 
-const VERSION = "1.6.0";
+const VERSION = "1.6.1";
 const LS = { settings: "hm.settings", catalog: "hm.catalog", meta: "hm.meta", salt: "hm.salt" };
 const AUTO_LOCK_MS = 5 * 60 * 1000;
 const PUBLIC_SETTINGS = ["owner", "repo", "branch", "path", "apiBase", "aiBase", "aiModel"];
@@ -334,7 +334,12 @@ function propertiesBody(c, q) {
     const rentLine = p.fortnightlyRent ? `<div class="muted small">${money(p.fortnightlyRent)}/fortnight mapped</div>` : "";
     const billsLine = p.billsOutstanding ? `<div class="muted small" style="color:var(--danger)">${p.billsOutstanding} bill(s) owing · ${money(p.billsOutstandingTotal)}</div>` : "";
     const feesLine = p.agencyFeesCount ? `<div class="muted small">Agency fees paid: ${money(p.agencyFeesTotal)} (${p.agencyFeesCount})</div>` : "";
-    return `<button class="row" data-act="property" data-id="${esc(p.id)}"><span class="main"><div class="title">${esc(p.name)}</div><div class="meta">${esc(p.kind)} · ${p.rooms.length} room(s) · ${p.occupied} occupied · ${p.vacant} vacant · ${p.openMaintenance} maintenance</div>${rentLine}${billsLine}${feesLine}</span><span class="end">${chip}</span></button>`;
+    // A property with no rooms (e.g. a build-in-progress with only builder/utility bills) gets
+    // a bills-focused summary instead of a 0-rooms/0-occupied line that doesn't apply to it.
+    const metaLine = p.rooms.length
+      ? `${esc(p.kind)} · ${p.rooms.length} room(s) · ${p.occupied} occupied · ${p.vacant} vacant · ${p.openMaintenance} maintenance`
+      : `${esc(p.kind)} · No rooms/tenants · ${p.billsCount} bill(s) &amp; expense(s) on file`;
+    return `<button class="row" data-act="property" data-id="${esc(p.id)}"><span class="main"><div class="title">${esc(p.name)}</div><div class="meta">${metaLine}</div>${rentLine}${billsLine}${feesLine}</span><span class="end">${chip}</span></button>`;
   }).join("")}</div></div>`;
 }
 
