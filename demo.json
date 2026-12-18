@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": "2026-12-17T04:28:23.623Z",
+  "generatedAt": "2026-12-17T05:31:39.753Z",
   "source": "property.me/gmail",
   "brand": "HiMark",
   "flexible": true,
@@ -502,8 +502,8 @@
   "portfolio": {
     "properties": [
       {
-        "id": "prop_37405535509e",
-        "name": "18 Ocean St Property",
+        "id": "prop_dd49294194fb",
+        "name": "18 Ocean St, Cronulla",
         "kind": "residential",
         "roomCount": 0,
         "openMaintenance": 0,
@@ -514,16 +514,7 @@
         ]
       },
       {
-        "id": "prop_cd178e7ffa52",
-        "name": "18 Ocean St, Cronulla",
-        "kind": "residential",
-        "roomCount": 0,
-        "openMaintenance": 0,
-        "rentStatus": "unknown",
-        "tags": []
-      },
-      {
-        "id": "prop_ffdc3f613e6c",
+        "id": "prop_0b8414b2d823",
         "name": "7 Bridge Rd, Sylvania",
         "kind": "residential",
         "roomCount": 0,
@@ -558,27 +549,16 @@
         ]
       },
       {
-        "id": "prop_4fd3bad55cd4",
+        "id": "prop_5d3b4f064e37",
         "name": "Unit 3/22 Forest Rd Property",
         "kind": "residential",
         "roomCount": 1,
         "openMaintenance": 0,
         "rentStatus": "current",
         "tags": [
-          "rent",
-          "room"
-        ]
-      },
-      {
-        "id": "prop_2febef7db809",
-        "name": "Unit 3/22 Forest Rd Tenancy",
-        "kind": "residential",
-        "roomCount": 1,
-        "openMaintenance": 0,
-        "rentStatus": "unknown",
-        "tags": [
           "tenancy",
-          "room"
+          "room",
+          "rent"
         ]
       }
     ],
@@ -623,8 +603,8 @@
         "lastEventAt": "2026-12-08T05:00:00.000Z"
       },
       {
-        "id": "room_e749d6b1c3ee",
-        "propertyId": "prop_4fd3bad55cd4",
+        "id": "room_dcd309eeaf51",
+        "propertyId": "prop_5d3b4f064e37",
         "label": "Unit 3",
         "number": 3,
         "tenant": "Sarah Nguyen",
@@ -634,19 +614,6 @@
         "currency": "AUD",
         "status": "occupied",
         "lastEventAt": "2026-12-03T03:15:00.000Z"
-      },
-      {
-        "id": "room_1e23e570a99f",
-        "propertyId": "prop_2febef7db809",
-        "label": "Unit 3",
-        "number": 3,
-        "tenant": null,
-        "moveInDate": null,
-        "weeklyRent": null,
-        "fortnightlyRent": null,
-        "currency": "AUD",
-        "status": "occupied",
-        "lastEventAt": "2026-11-20T09:12:00.000Z"
       }
     ],
     "rentLedger": [
@@ -681,8 +648,8 @@
       {
         "id": "led_fc4fe4b73d445111885fa0be",
         "itemId": "fc4fe4b73d445111885fa0be",
-        "propertyId": "prop_4fd3bad55cd4",
-        "roomId": "room_e749d6b1c3ee",
+        "propertyId": "prop_5d3b4f064e37",
+        "roomId": "room_dcd309eeaf51",
         "type": "rent",
         "amount": 520,
         "currency": "AUD",
@@ -711,7 +678,7 @@
       {
         "id": "led_c44da4ec50e646bbfab7c017",
         "itemId": "c44da4ec50e646bbfab7c017",
-        "propertyId": "prop_37405535509e",
+        "propertyId": "prop_dd49294194fb",
         "roomId": null,
         "type": "bill",
         "amount": 610,
@@ -725,7 +692,7 @@
       {
         "id": "led_b29e23f089daddd33d153219",
         "itemId": "b29e23f089daddd33d153219",
-        "propertyId": "prop_ffdc3f613e6c",
+        "propertyId": "prop_0b8414b2d823",
         "roomId": null,
         "type": "bill",
         "amount": 350,
@@ -755,7 +722,7 @@
       },
       {
         "level": "ok",
-        "title": "5 room(s) mapped across 7 propert(y/ies)",
+        "title": "4 room(s) mapped across 5 propert(y/ies)",
         "detail": "Flexible room model — labels can be Unit 3, Bed 2, Shopfront, etc."
       }
     ]

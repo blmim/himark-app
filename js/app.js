@@ -1,11 +1,12 @@
 import {
   CATEGORIES, askLocal, billsSummary, buildAIContext, bytes, catMeta, categoryCounts, esc, filterItems, fmtDate,
-  itemsForProperty, kpis, monthSeries, money, rentLedgerByRoom, roomsOverview, timeAgo, validateCatalog,
+  itemsForProperty, itemsForRoom, kpis, monthSeries, money, propertiesOverview, rentLedgerByRoom, roomsOverview,
+  timeAgo, validateCatalog,
 } from "./logic.js";
 import { DEFAULTS, askLiveAI, fetchCatalogText, fetchFileBlob, testConnection } from "./github.js";
 import { deriveKey, newSalt, open, seal, verifyLogin } from "./vault.js";
 
-const VERSION = "1.2.0";
+const VERSION = "1.3.0";
 const LS = { settings: "hm.settings", catalog: "hm.catalog", meta: "hm.meta", salt: "hm.salt" };
 const AUTO_LOCK_MS = 5 * 60 * 1000;
 const PUBLIC_SETTINGS = ["owner", "repo", "branch", "path", "apiBase", "aiBase", "aiModel"];
@@ -27,6 +28,7 @@ const state = {
   error: "",
   route: "command",
   portfolioTab: "properties",
+  portfolioQuery: "",
   inbox: { q: "", cat: "all" },
   chat: [],
   asking: false,
@@ -217,15 +219,15 @@ function viewCommand() {
   return `${header(syncLine())}
     ${state.meta.demo ? '<div class="banner info">Showing demo data.</div>' : ""}
     <div class="grid">
-      <div class="kpi"><div class="v">${k.items}</div><div class="l">Emails</div></div>
-      <div class="kpi"><div class="v">${k.properties}</div><div class="l">Properties</div></div>
-      <div class="kpi"><div class="v">${k.rooms}</div><div class="l">Rooms</div></div>
-      <div class="kpi ok"><div class="v">${k.occupied}</div><div class="l">Occupied</div></div>
-      <div class="kpi ${k.vacant ? "gold" : ""}"><div class="v">${k.vacant}</div><div class="l">Vacant</div></div>
-      <div class="kpi gold"><div class="v">${k.fortnightlyRent ? money(k.fortnightlyRent) : "—"}</div><div class="l">Fortnightly rent mapped</div></div>
-      <div class="kpi ${k.unpaid ? "warn" : ""}"><div class="v">${k.unpaid}</div><div class="l">Unpaid flags</div></div>
-      <div class="kpi ${k.billsOutstanding ? "warn" : ""}"><div class="v">${k.billsOutstanding}</div><div class="l">Bills outstanding</div></div>
-      <div class="kpi"><div class="v">${k.maintenance}</div><div class="l">Maintenance</div></div>
+      <button class="kpi" data-act="goto" data-href="#/inbox"><div class="v">${k.items}</div><div class="l">Emails</div></button>
+      <button class="kpi" data-act="goto" data-href="#/portfolio" data-tab="properties"><div class="v">${k.properties}</div><div class="l">Properties</div></button>
+      <button class="kpi" data-act="goto" data-href="#/portfolio" data-tab="rooms"><div class="v">${k.rooms}</div><div class="l">Rooms</div></button>
+      <button class="kpi ok" data-act="goto" data-href="#/portfolio" data-tab="rooms"><div class="v">${k.occupied}</div><div class="l">Occupied</div></button>
+      <button class="kpi ${k.vacant ? "gold" : ""}" data-act="goto" data-href="#/portfolio" data-tab="rooms"><div class="v">${k.vacant}</div><div class="l">Vacant</div></button>
+      <button class="kpi gold" data-act="goto" data-href="#/portfolio" data-tab="rooms"><div class="v">${k.fortnightlyRent ? money(k.fortnightlyRent) : "—"}</div><div class="l">Fortnightly rent mapped</div></button>
+      <button class="kpi ${k.unpaid ? "warn" : ""}" data-act="goto" data-href="#/portfolio" data-tab="ledger"><div class="v">${k.unpaid}</div><div class="l">Unpaid flags</div></button>
+      <button class="kpi ${k.billsOutstanding ? "warn" : ""}" data-act="goto" data-href="#/portfolio" data-tab="bills"><div class="v">${k.billsOutstanding}</div><div class="l">Bills outstanding</div></button>
+      <button class="kpi" data-act="goto" data-href="#/inbox" data-cat="maintenance"><div class="v">${k.maintenance}</div><div class="l">Maintenance</div></button>
     </div>
     ${insights ? `<div class="card"><h2>Insights</h2>${insights}</div>` : ""}
     <div class="card"><h2>By category</h2><div class="chart">${donut(cats)}<div class="legend">${cats.filter((x) => x.count).map((x) => `<div><i style="background:${x.color}"></i>${esc(x.title)}<b>${x.count}</b></div>`).join("")}</div></div></div>
@@ -246,32 +248,53 @@ function viewPortfolio() {
   if (!c) return emptyState();
   const t = state.portfolioTab;
   const seg = `<div class="seg wrap">${PORTFOLIO_TABS.map(([x, label]) => `<button class="${t === x ? "on" : ""}" data-act="ptab" data-tab="${x}">${esc(label)}</button>`).join("")}</div>`;
-  let body = "";
-  if (t === "properties") {
-    const ps = c.portfolio.properties;
-    body = ps.length ? `<div class="card"><div class="list">${ps.map((p, n) => {
-      const cnt = itemsForProperty(c, p).length;
-      const chip = p.rentStatus === "overdue_or_due" ? '<span class="chip bad">Rent due</span>' : p.rentStatus === "current" ? '<span class="chip ok">Current</span>' : '<span class="chip">—</span>';
-      return `<button class="row" data-act="property" data-n="${n}"><span class="main"><div class="title">${esc(p.name)}</div><div class="meta">${esc(p.kind)} · ${p.roomCount} room(s) · ${p.openMaintenance} maintenance · ${cnt} email(s)</div></span><span class="end">${chip}</span></button>`;
-    }).join("")}</div></div>` : '<div class="card empty muted">No properties detected yet.</div>';
-  } else if (t === "rooms") {
-    body = roomsAndTenantsBody(c);
-  } else if (t === "ledger") {
-    body = rentLedgerBody(c);
-  } else {
-    body = billsBody(c);
-  }
-  return `${header("Portfolio")}${seg}${body}`;
+  const PH = { properties: "Search properties…", rooms: "Search rooms, tenants…", ledger: "Search by room, tenant, property…", bills: "Search bills & expenses…" };
+  return `${header("Portfolio")}${seg}
+    <input id="ptab-q" type="search" placeholder="${esc(PH[t] || "Search…")}" value="${esc(state.portfolioQuery)}" autocomplete="off" />
+    <div id="ptab-body">${portfolioBody()}</div>`;
 }
 
-function roomsAndTenantsBody(c) {
-  const rs = roomsOverview(c);
-  if (!rs.length) return '<div class="card empty muted">No rooms detected yet. Rooms appear when emails mention a Unit or Room number. An AI key in Settings improves this.</div>';
+function matchQuery(hay, q) {
+  if (!q) return true;
+  return String(hay || "").toLowerCase().includes(q.toLowerCase());
+}
+
+function portfolioBody() {
+  const c = state.catalog;
+  const t = state.portfolioTab;
+  const q = state.portfolioQuery.trim();
+  if (t === "properties") return propertiesBody(c, q);
+  if (t === "rooms") return roomsAndTenantsBody(c, q);
+  if (t === "ledger") return rentLedgerBody(c, q);
+  return billsBody(c, q);
+}
+
+function emailLinkBtn(itemId) {
+  if (!itemId || !state.catalog.items.some((i) => i.id === itemId)) return "";
+  return `<button class="btn ghost small" data-act="item" data-id="${esc(itemId)}">View email</button>`;
+}
+
+function propertiesBody(c, q) {
+  let ps = propertiesOverview(c);
+  if (q) ps = ps.filter((p) => matchQuery(p.name, q) || p.rooms.some((r) => matchQuery(r.tenant, q) || matchQuery(r.label, q)));
+  if (!ps.length) return '<div class="card empty muted">No properties match your search.</div>';
+  return `<div class="card"><div class="list">${ps.map((p) => {
+    const chip = p.rentStatus === "overdue_or_due" ? '<span class="chip bad">Rent due</span>' : p.rentStatus === "current" ? '<span class="chip ok">Current</span>' : '<span class="chip">—</span>';
+    const rentLine = p.fortnightlyRent ? `<div class="muted small">${money(p.fortnightlyRent)}/fortnight mapped</div>` : "";
+    const billsLine = p.billsOutstanding ? `<div class="muted small" style="color:var(--danger)">${p.billsOutstanding} bill(s) owing · ${money(p.billsOutstandingTotal)}</div>` : "";
+    return `<button class="row" data-act="property" data-id="${esc(p.id)}"><span class="main"><div class="title">${esc(p.name)}</div><div class="meta">${esc(p.kind)} · ${p.rooms.length} room(s) · ${p.occupied} occupied · ${p.vacant} vacant · ${p.openMaintenance} maintenance</div>${rentLine}${billsLine}</span><span class="end">${chip}</span></button>`;
+  }).join("")}</div></div>`;
+}
+
+function roomsAndTenantsBody(c, q) {
+  let rs = roomsOverview(c);
+  if (q) rs = rs.filter((r) => matchQuery(r.label, q) || matchQuery(r.tenant, q) || matchQuery(r.propertyName, q));
+  if (!rs.length) return `<div class="card empty muted">${c.portfolio.rooms.length ? "No rooms match your search." : "No rooms detected yet. Rooms appear when emails mention a Unit or Room number. An AI key in Settings improves this."}</div>`;
   const occupied = rs.filter((r) => r.status === "occupied").length;
   const vacant = rs.filter((r) => r.status === "vacant").length;
   const rows = rs.map((r) => {
     const chip = r.status === "occupied" ? "ok" : r.status === "vacant" ? "gold" : "";
-    return `<div class="row" style="cursor:default">
+    return `<button class="row" data-act="room" data-id="${esc(r.id)}">
       <span class="main">
         <div class="title">${esc(r.label)}<span class="chip ${chip}" style="margin-left:8px">${esc(r.status)}</span></div>
         <div class="meta">${esc(r.propertyName)}</div>
@@ -281,32 +304,34 @@ function roomsAndTenantsBody(c) {
         <div><b>${r.fortnightlyRent != null ? money(r.fortnightlyRent, r.currency) : "—"}</b></div>
         <div class="muted small">per fortnight</div>
         <div class="muted small">${r.weeklyRent != null ? `${money(r.weeklyRent, r.currency)}/wk` : ""}</div>
-      </span></div>`;
+      </span></button>`;
   }).join("");
   return `<div class="card"><h2>${rs.length} room(s) · ${occupied} occupied · ${vacant} vacant</h2><div class="list">${rows}</div></div>`;
 }
 
-function rentLedgerBody(c) {
-  const groups = rentLedgerByRoom(c);
-  if (!groups.length) return '<div class="card empty muted">No rent entries yet.</div>';
+function rentLedgerBody(c, q) {
+  let groups = rentLedgerByRoom(c);
+  if (q) groups = groups.filter((g) => matchQuery(g.room?.label, q) || matchQuery(g.room?.tenant, q) || matchQuery(g.propertyName, q));
+  if (!groups.length) return `<div class="card empty muted">${c.portfolio.rentLedger.length ? "No ledger entries match your search." : "No rent entries yet."}</div>`;
   const totalDue = groups.reduce((s, g) => s + g.balanceDue, 0);
   const cards = groups.map((g) => {
     const chip = g.balanceDue > 0 ? `<span class="chip bad">${money(g.balanceDue)} owing</span>` : '<span class="chip ok">Up to date</span>';
     const entries = g.entries.map((l) => {
       const c2 = l.paid === false ? '<span class="chip bad">Unpaid</span>' : l.paid === true ? '<span class="chip ok">Paid</span>' : "";
-      return `<div class="kv"><span>${esc(fmtDate(l.at))}<br><small class="muted">${esc(l.note || "Rent event")}</small></span><span><b>${l.amount != null ? money(l.amount, l.currency) : "—"}</b><br>${c2}</span></div>`;
+      return `<div class="kv"><span>${esc(fmtDate(l.at))}<br><small class="muted">${esc(l.note || "Rent event")}</small></span><span><b>${l.amount != null ? money(l.amount, l.currency) : "—"}</b><br>${c2} ${emailLinkBtn(l.itemId)}</span></div>`;
     }).join("");
     return `<div class="card"><h2>${esc(g.room?.label || g.propertyName)}${g.room ? ` · ${esc(g.propertyName)}` : ""}${g.room?.tenant ? ` · 👤 ${esc(g.room.tenant)}` : ""} ${chip}</h2>${entries}</div>`;
   }).join("");
   return `<div class="card ${totalDue ? "warn" : ""}"><h2>${groups.length} room ledger(s) · ${totalDue ? money(totalDue) + " total owing" : "No balances owing"}</h2></div>${cards}`;
 }
 
-function billsBody(c) {
-  const { bills, totals } = billsSummary(c);
-  if (!bills.length) return '<div class="card empty muted">No bills or expenses detected yet. These come from invoices, rates, levies and maintenance costs in your mail.</div>';
+function billsBody(c, q) {
+  const { bills: allBills, totals } = billsSummary(c);
+  const bills = q ? allBills.filter((b) => matchQuery(b.note, q) || matchQuery(b.type, q) || matchQuery(b.propertyName, q)) : allBills;
+  if (!bills.length) return `<div class="card empty muted">${allBills.length ? "No bills match your search." : "No bills or expenses detected yet. These come from invoices, rates, levies and maintenance costs in your mail."}</div>`;
   const rows = bills.map((b) => {
     const chip = b.reconciled === "reconciled" ? '<span class="chip ok">Reconciled</span>' : b.reconciled === "outstanding" ? '<span class="chip bad">Outstanding</span>' : '<span class="chip">Pending</span>';
-    return `<div class="row" style="cursor:default"><span class="main"><div class="title">${esc(b.note || b.type)}</div><div class="meta">${esc(fmtDate(b.at))} · ${esc(b.propertyName)} · ${esc(b.type)}</div></span><span class="end"><div><b>${b.amount != null ? money(b.amount, b.currency) : "—"}</b></div>${chip}</span></div>`;
+    return `<div class="row" style="cursor:default"><span class="main"><div class="title">${esc(b.note || b.type)}</div><div class="meta">${esc(fmtDate(b.at))} · ${esc(b.propertyName)} · ${esc(b.type)}</div></span><span class="end"><div><b>${b.amount != null ? money(b.amount, b.currency) : "—"}</b></div>${chip}<div style="margin-top:6px">${emailLinkBtn(b.itemId)}</div></span></div>`;
   }).join("");
   return `<div class="card"><h2>Statement reconciliation</h2>
       <div class="kv"><span>Total billed</span><span><b>${money(totals.total)}</b></span></div>
@@ -403,7 +428,10 @@ function render() {
   const keep = document.activeElement?.id;
   $("#view").innerHTML = VIEWS[state.route]();
   document.querySelectorAll("#tabs a").forEach((a) => a.classList.toggle("on", a.dataset.tab === state.route));
-  if (keep === "q") { const q = $("#q"); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
+  if (keep === "q" || keep === "ptab-q") {
+    const el = $(`#${keep}`);
+    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+  }
 }
 
 /* ---------- detail sheets ---------- */
@@ -424,15 +452,48 @@ function itemSheet(id) {
     <div class="card"><h2>Traceability</h2>${kv("Gmail id", `<span class="mono">${esc(i.gmailId || "—")}</span>`)}${kv("Catalog id", `<span class="mono">${esc(i.id)}</span>`)}</div>`);
 }
 
-function propertySheet(n) {
-  const c = state.catalog; const p = c.portfolio.properties[n];
+function propertySheet(id) {
+  const c = state.catalog; const p = c.portfolio.properties.find((x) => x.id === id);
   if (!p) return;
   const items = itemsForProperty(c, p);
-  const rooms = c.portfolio.rooms.filter((r) => r.propertyId === p.id);
+  const rooms = roomsOverview(c).filter((r) => r.propertyId === p.id);
+  const ledger = rentLedgerByRoom(c).filter((g) => rooms.some((r) => r.id === g.room?.id) || g.propertyName === p.name);
+  const { bills } = billsSummary(c);
+  const propBills = bills.filter((b) => b.propertyId === p.id);
+  const outstanding = propBills.filter((b) => b.reconciled === "outstanding");
   openSheet(`<button class="iconbtn sheet-close" data-act="close-sheet" aria-label="Close">${icon.close}</button>
     <h1 style="font-size:21px;margin:0 0 4px">${esc(p.name)}</h1><p class="muted small">${esc(p.kind)} · ${items.length} email(s)</p>
-    ${rooms.length ? `<div class="card"><h2>Rooms</h2>${rooms.map((r) => `<div class="kv"><span>${esc(r.label)}</span><span>${r.weeklyRent != null ? esc(money(r.weeklyRent, r.currency)) + "/wk · " : ""}${esc(r.status)}</span></div>`).join("")}</div>` : ""}
+    ${rooms.length ? `<div class="card"><h2>${rooms.length} room(s)</h2><div class="list">${rooms.map((r) => {
+      const chip = r.status === "occupied" ? "ok" : r.status === "vacant" ? "gold" : "";
+      return `<button class="row" data-act="room" data-id="${esc(r.id)}"><span class="main"><div class="title">${esc(r.label)}<span class="chip ${chip}" style="margin-left:8px">${esc(r.status)}</span></div><div class="meta">${r.tenant ? `👤 ${esc(r.tenant)}` : "No tenant on file"}</div></span><span class="end"><b>${r.fortnightlyRent != null ? money(r.fortnightlyRent, r.currency) : "—"}</b><div class="muted small">per fortnight</div></span></button>`;
+    }).join("")}</div></div>` : ""}
+    ${ledger.length ? `<div class="card"><h2>Rent ledger</h2>${ledger.map((g) => `<div class="kv"><span>${esc(g.room?.label || "General")}</span><span>${g.balanceDue > 0 ? `<span class="chip bad">${money(g.balanceDue)} owing</span>` : '<span class="chip ok">Up to date</span>'}</span></div>`).join("")}</div>` : ""}
+    ${propBills.length ? `<div class="card ${outstanding.length ? "warn" : ""}"><h2>Bills &amp; expenses</h2><div class="kv"><span>Outstanding</span><span><b>${money(outstanding.reduce((s, b) => s + (Number(b.amount) || 0), 0))}</b> · ${outstanding.length} bill(s)</span></div></div>` : ""}
     <div class="card"><h2>Mail</h2><div class="list">${items.slice(0, 50).map(itemRow).join("") || '<p class="muted">No emails.</p>'}</div></div>`);
+}
+
+function roomSheet(id) {
+  const c = state.catalog; const r = roomsOverview(c).find((x) => x.id === id);
+  if (!r) return;
+  const group = rentLedgerByRoom(c).find((g) => g.room?.id === id);
+  const linked = itemsForRoom(c, r);
+  const chip = r.status === "occupied" ? "ok" : r.status === "vacant" ? "gold" : "";
+  const kv = (k, v) => (v == null || v === "" ? "" : `<div class="kv"><span>${esc(k)}</span><span>${v}</span></div>`);
+  openSheet(`<button class="iconbtn sheet-close" data-act="close-sheet" aria-label="Close">${icon.close}</button>
+    <h1 style="font-size:21px;margin:0 0 4px">${esc(r.label)} <span class="chip ${chip}">${esc(r.status)}</span></h1>
+    <p class="muted small">${esc(r.propertyName)}</p>
+    <div class="card"><h2>Tenant &amp; rent</h2>
+      ${kv("Tenant", r.tenant ? esc(r.tenant) : "No tenant on file")}
+      ${kv("Move-in date", r.moveInDate ? esc(fmtDate(r.moveInDate)) : "")}
+      ${kv("Fortnightly rent", r.fortnightlyRent != null ? esc(money(r.fortnightlyRent, r.currency)) : "")}
+      ${kv("Weekly rent", r.weeklyRent != null ? esc(money(r.weeklyRent, r.currency)) : "")}
+      ${kv("Last update", r.lastEventAt ? esc(fmtDate(r.lastEventAt)) : "")}
+    </div>
+    ${group ? `<div class="card ${group.balanceDue ? "warn" : ""}"><h2>Rent ledger ${group.balanceDue ? `· ${money(group.balanceDue)} owing` : "· up to date"}</h2>${group.entries.map((l) => {
+      const c2 = l.paid === false ? '<span class="chip bad">Unpaid</span>' : l.paid === true ? '<span class="chip ok">Paid</span>' : "";
+      return `<div class="kv"><span>${esc(fmtDate(l.at))}<br><small class="muted">${esc(l.note || "Rent event")}</small></span><span><b>${l.amount != null ? money(l.amount, l.currency) : "—"}</b><br>${c2} ${emailLinkBtn(l.itemId)}</span></div>`;
+    }).join("")}</div>` : ""}
+    <div class="card"><h2>Linked emails (${linked.length})</h2><div class="list">${linked.map(itemRow).join("") || '<p class="muted">No linked emails yet.</p>'}</div></div>`);
 }
 
 async function openFile(btn) {
@@ -492,8 +553,17 @@ document.addEventListener("click", async (ev) => {
   else if (act === "refresh") pull({ manual: true });
   else if (act === "demo") loadDemo();
   else if (act === "item") itemSheet(el.dataset.id);
-  else if (act === "property") propertySheet(Number(el.dataset.n));
-  else if (act === "ptab") { state.portfolioTab = el.dataset.tab; render(); }
+  else if (act === "property") propertySheet(el.dataset.id);
+  else if (act === "room") roomSheet(el.dataset.id);
+  else if (act === "ptab") { state.portfolioTab = el.dataset.tab; state.portfolioQuery = ""; render(); }
+  else if (act === "goto") {
+    if (el.dataset.tab) { state.portfolioTab = el.dataset.tab; state.portfolioQuery = ""; }
+    if (el.dataset.cat) state.inbox.cat = el.dataset.cat;
+    closeSheet();
+    location.hash = el.dataset.href;
+    render(); // in case the hash doesn't change (already on that route) hashchange won't fire
+    window.scrollTo(0, 0);
+  }
   else if (act === "cat") { state.inbox.cat = el.dataset.cat; render(); }
   else if (act === "suggest") ask(el.dataset.q);
   else if (act === "open-file") openFile(el);
@@ -521,6 +591,7 @@ document.addEventListener("click", async (ev) => {
 });
 document.addEventListener("input", (ev) => {
   if (ev.target.id === "q") { state.inbox.q = ev.target.value; $("#inbox-list").innerHTML = inboxList(); }
+  if (ev.target.id === "ptab-q") { state.portfolioQuery = ev.target.value; $("#ptab-body").innerHTML = portfolioBody(); }
 });
 document.addEventListener("submit", (ev) => {
   if (ev.target.id === "loginform") {

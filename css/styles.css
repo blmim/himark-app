@@ -40,6 +40,8 @@ a { color: var(--accent); }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; margin-bottom: 14px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
 .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+button.kpi { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; }
+button.kpi:active { background: var(--panel2); }
 .kpi .v { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
 .kpi .l { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
 .kpi.warn .v { color: var(--danger); }
@@ -67,6 +69,7 @@ label { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 5px
 .btn { background: var(--accent); color: #1a1205; border: 0; border-radius: 12px; padding: 12px 16px; font-weight: 800; font: inherit; font-weight: 800; cursor: pointer; }
 .btn.ghost { background: var(--panel2); color: var(--text); font-weight: 600; }
 .btn.danger { background: rgba(230, 89, 82, 0.16); color: var(--danger); }
+.btn.small { padding: 6px 11px; font-size: 12.5px; border-radius: 9px; }
 .btn[disabled] { opacity: 0.5; }
 .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .seg { display: flex; background: var(--panel); border-radius: 12px; padding: 3px; margin-bottom: 14px; border: 1px solid var(--line); }

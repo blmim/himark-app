@@ -90,10 +90,69 @@ export function kpis(c) {
   };
 }
 
+// Street-type synonyms so "Street"/"St", "Road"/"Rd" etc. collapse to one token — mirrors the
+// pipeline's own address grouping key, used here only to match loosely-worded email addresses
+// (e.g. "52 Tallis St Norlane") back to the canonical, merged property name.
+const STREET_SYNONYMS = {
+  street: "st", st: "st", road: "rd", rd: "rd", avenue: "ave", ave: "ave", drive: "dr", dr: "dr",
+  court: "ct", ct: "ct", place: "pl", pl: "pl", lane: "ln", ln: "ln", crescent: "cres", cres: "cres",
+  parade: "pde", pde: "pde", highway: "hwy", hwy: "hwy", boulevard: "blvd", blvd: "blvd",
+  terrace: "tce", tce: "tce", close: "cl", cl: "cl",
+};
+const STREET_TYPES = new Set(Object.values(STREET_SYNONYMS));
+const AU_STATES_G = /\b(nsw|vic|qld|wa|sa|tas|nt|act)\b/g;
+
+export function addressKey(name) {
+  let s = String(name || "").toLowerCase();
+  s = s.replace(/^\s*\d+[a-z]?\s*\/\s*/, "");
+  s = s.replace(AU_STATES_G, " ");
+  s = s.replace(/\b\d{4}\b/g, " ");
+  s = s.replace(/[^a-z0-9\- ]+/g, " ");
+  const words = s.split(/\s+/).filter(Boolean).map((w) => STREET_SYNONYMS[w] || w);
+  const idx = words.findIndex((w) => STREET_TYPES.has(w));
+  return (idx >= 0 ? words.slice(0, idx + 1) : words).join(" ").trim();
+}
+
 /** Rooms joined with their property name, numbered first (Room 1..9), for a tenant overview. */
 export function roomsOverview(c) {
   const byId = Object.fromEntries(c.portfolio.properties.map((p) => [p.id, p]));
   return c.portfolio.rooms.map((r) => ({ ...r, propertyName: byId[r.propertyId]?.name || "Unspecified property" }));
+}
+
+/** Properties with rolled-up occupancy, rent and bills stats for a landlord-facing overview. */
+export function propertiesOverview(c) {
+  const rooms = roomsOverview(c);
+  const { bills } = billsSummary(c);
+  return c.portfolio.properties.map((p) => {
+    const rs = rooms.filter((r) => r.propertyId === p.id);
+    const pb = bills.filter((b) => b.propertyId === p.id);
+    const outstanding = pb.filter((b) => b.reconciled === "outstanding");
+    return {
+      ...p,
+      rooms: rs,
+      occupied: rs.filter((r) => r.status === "occupied").length,
+      vacant: rs.filter((r) => r.status === "vacant").length,
+      fortnightlyRent: rs.reduce((s, r) => s + (Number(r.fortnightlyRent) || 0), 0),
+      billsOutstanding: outstanding.length,
+      billsOutstandingTotal: outstanding.reduce((s, b) => s + (Number(b.amount) || 0), 0),
+    };
+  });
+}
+
+/** Emails/attachments linked to a specific room — by statement room match or AI room-label match. */
+export function itemsForRoom(c, room) {
+  const key = addressKey(room.propertyName);
+  return c.items
+    .filter((i) => {
+      if (i.statement?.rooms?.some((r) => r.roomLabel === room.label && addressKey(r.propertyName) === key)) return true;
+      const label = i.enrichment?.roomLabel;
+      if (label && label === room.label) {
+        const pname = i.enrichment?.propertyName || i.property;
+        if (addressKey(pname) === key) return true;
+      }
+      return false;
+    })
+    .sort((a, b) => String(b.receivedAt).localeCompare(String(a.receivedAt)));
 }
 
 /** Rent ledger grouped per room (newest first) with a running balance of unpaid amounts. */
@@ -183,13 +242,9 @@ export function filterItems(items, { q = "", category = "all" } = {}) {
 }
 
 export function itemsForProperty(c, property) {
-  const name = String(property.name || "").toLowerCase();
+  const key = addressKey(property.name);
   return c.items
-    .filter(
-      (i) =>
-        String(i.enrichment?.propertyName || i.property || "").toLowerCase() === name ||
-        String(i.property || "").toLowerCase() === name
-    )
+    .filter((i) => addressKey(i.enrichment?.propertyName || i.property) === key)
     .sort((a, b) => String(b.receivedAt).localeCompare(String(a.receivedAt)));
 }
 
