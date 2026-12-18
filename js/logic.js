@@ -73,9 +73,9 @@ export function kpis(c) {
   const fortnightlyRent = rooms.reduce((s, r) => s + (Number(r.fortnightlyRent) || 0), 0);
   const attachments = c.items.reduce((s, i) => s + i.attachments.length, 0);
   const bills = c.portfolio.billsLedger || [];
-  // Only count properties that actually have room data — a stray mention of an address in one
-  // old email (no statement, no room breakdown) shouldn't be counted as a managed property.
-  const activePropertyIds = new Set(rooms.map((r) => r.propertyId));
+  // Only count properties with real activity (rooms, or a bill/invoice tied to them) — a
+  // bare mention of an address in a single old email isn't a managed property.
+  const activePropertyIds = new Set([...rooms.map((r) => r.propertyId), ...bills.map((b) => b.propertyId)]);
   return {
     items: c.items.length,
     properties: activePropertyIds.size,
@@ -99,7 +99,7 @@ export function kpis(c) {
 // (e.g. "52 Tallis St Norlane") back to the canonical, merged property name.
 const STREET_SYNONYMS = {
   street: "st", st: "st", road: "rd", rd: "rd", avenue: "ave", ave: "ave", drive: "dr", dr: "dr",
-  court: "ct", ct: "ct", place: "pl", pl: "pl", lane: "ln", ln: "ln", crescent: "cres", cres: "cres",
+  court: "ct", ct: "ct", crt: "ct", place: "pl", pl: "pl", lane: "ln", ln: "ln", crescent: "cres", cres: "cres",
   parade: "pde", pde: "pde", highway: "hwy", hwy: "hwy", boulevard: "blvd", blvd: "blvd",
   terrace: "tce", tce: "tce", close: "cl", cl: "cl",
 };
@@ -124,13 +124,13 @@ export function roomsOverview(c) {
 }
 
 /** Properties with rolled-up occupancy, rent and bills stats for a landlord-facing overview.
- *  Only includes properties that have at least one room on file — a bare address mentioned in a
- *  single old email (no statement, no room breakdown) isn't an actively managed property. */
+ *  Only includes properties with real activity (rooms, or at least one bill/invoice) — a bare
+ *  address mentioned in a single old email with nothing else isn't an actively managed property. */
 export function propertiesOverview(c) {
   const rooms = roomsOverview(c);
   const { bills } = billsSummary(c);
   return c.portfolio.properties
-    .filter((p) => rooms.some((r) => r.propertyId === p.id))
+    .filter((p) => rooms.some((r) => r.propertyId === p.id) || bills.some((b) => b.propertyId === p.id))
     .map((p) => {
     const rs = rooms.filter((r) => r.propertyId === p.id);
     const pb = bills.filter((b) => b.propertyId === p.id);
@@ -142,6 +142,7 @@ export function propertiesOverview(c) {
       occupied: rs.filter((r) => r.status === "occupied").length,
       vacant: rs.filter((r) => r.status === "vacant").length,
       fortnightlyRent: rs.reduce((s, r) => s + (Number(r.fortnightlyRent) || 0), 0),
+      billsCount: pb.length,
       billsOutstanding: outstanding.length,
       billsOutstandingTotal: outstanding.reduce((s, b) => s + (Number(b.amount) || 0), 0),
       agencyFeesTotal: fees.reduce((s, b) => s + (Number(b.amount) || 0), 0),
